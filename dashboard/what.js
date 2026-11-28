@@ -13,7 +13,7 @@
  * Older links wrote one category (`cat`) and switched-off types (`hide`); fromLink() turns them into `cats`.
  *
  *   WHAT.matches(record, s)        does this offense pass?
- *   WHAT.label(s, opts)            "All offenses", "Violent crime · Firearm", "Robbery", "3 categories"
+ *   WHAT.label(s, opts)            "All offenses", "Violent crime · Firearm used", "Robbery", "3 categories"
  *   WHAT.fromLink(parsed, D)       the choice for a page that has loaded its data D, from FILTERS.parse()
  *   WHAT.groups(D)                 the tree: [{ key, name, cats }] for Persons, Property, Society (and Other), then Arrest-only
  *   WHAT.toggleCat / toggleGroup / setViolent / clear / groupState   the panel's rules for a draft choice
@@ -47,7 +47,7 @@
       const exact = whole.length && covered.size === cats.length && cats.every((c) => covered.has(c));
       base = exact ? whole.map((g) => (g.key === "Group B" ? "Arrest-only" : g.name)).join(" + ") : `${cats.length} categories`;
     }
-    return s.fa ? `${base} · Firearm` : base;
+    return s.fa ? `${base} · Firearm used` : base;
   }
 
   // Which categories the violent crime shortcut covers, from the offenses themselves: Map category -> "all" or "part"
