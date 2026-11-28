@@ -16,8 +16,8 @@
  * Escape, Close or a click outside throws the draft away; Reset sets the draft back to All offenses (Firearm off, arrest-only
  * off) without applying it. A tree: each group (Persons, Property ...) opens to its categories, with a tick box for each,
  * and one on the group that ticks them all (half-ticked when only some are). All offenses ticks every Persons, Property and
- * Society category (arrest-only stays off); Clear selection unticks the offenses (Firearm stays as it is). Ticking Firearm
- * with nothing ticked ticks All offenses first. It is stored as no categories at all (see
+ * Society category (arrest-only stays off); Clear selection unticks the offenses (Firearm used stays as it is). Turning
+ * Firearm used on with nothing ticked ticks All offenses first. It is stored as no categories at all (see
  * WHAT.normalize), so links stay short. Groups that are partly ticked open by themselves, ticked categories first.
  * Violent crime ticks the categories it covers and leaves the others greyed; Arrest-only is greyed under it, too.
  * Ticking an arrest-only category (or its group) includes those offenses: applying then reloads the page.
@@ -57,9 +57,13 @@
     const top = h("div", { class: "whentop" });
     top.append(h("strong", { class: "whentitle" }, "Choose the offenses"), close);
 
-    const fa = h("input", { type: "checkbox", id: id + "-fa" });
-    const faRow = h("label", { class: "whatcheck", for: id + "-fa" });
-    faRow.append(fa, document.createTextNode(" Firearm only (narrows the choice below)"));
+    // "Firearm used" is a switch (a checkbox read as a switch): on = only offenses the police flagged as involving a firearm.
+    // It sits under the offense tree because it narrows whatever is ticked there, rather than being one of the offenses.
+    const fa = h("input", { type: "checkbox", id: id + "-fa", role: "switch" });
+    const faRow = h("label", { class: "whatswitchrow", for: id + "-fa", title: "Show only offenses the police flagged as involving a firearm" });
+    const faSwitch = h("span", { class: "whatswitch" });
+    faSwitch.append(fa, h("span", { class: "whattrack", "aria-hidden": "true" }));
+    faRow.append(h("span", {}, "Firearm used"), faSwitch);
     const quick = h("div", { class: "whenpresets" });
     const hasPart = [...violent.values()].includes("part");                       // is any category only partly violent? only then is a * ever shown
     const note = h("p", { class: "whenhint muted small", hidden: "" }, "Violent crime ticks the categories below that it covers. Untick one to leave it out." + (hasPart ? " * means only some offenses in that category count (see Methodology)." : ""));
@@ -105,7 +109,7 @@
     const foot = h("div", { class: "whatfoot" });
     const spacer = h("span", { class: "whatspacer" });
     foot.append(reset, spacer, cancel, show);
-    panel.append(top, faRow, h("p", { class: "whenhead" }, "Quick choices"), quick, note, tree, empty, foot);
+    panel.append(top, h("p", { class: "whenhead" }, "Quick choices"), quick, note, tree, faRow, empty, foot);
     host.append(btn, panel);
 
     const q = (text, pressed, title, fn) => {
@@ -124,7 +128,7 @@
       quick.replaceChildren(
         q("All offenses", all, "Every Persons, Property and Society category (arrest-only offenses stay off).", () => { draft = { cats: [...allA], vc: false, fa: draft.fa }; refresh(); }),
         q("Violent crime (FBI definition)", vc, VIOLENT_NOTE, () => { draft = vc ? { ...draft, vc: false } : WHAT.setViolent(draft, true, violent); refresh(); }),
-        q("Clear selection", none && !vc, "Untick every offense, then tick what you want. Firearm only stays as it is.", () => { draft = { cats: [], vc: false, fa: draft.fa }; refresh(); }));
+        q("Clear selection", none && !vc, "Untick every offense, then tick what you want. Firearm used stays as it is.", () => { draft = { cats: [], vc: false, fa: draft.fa }; refresh(); }));
       show.disabled = none; empty.hidden = !none;
       note.hidden = !vc;
       for (const [c, r] of rows) {
@@ -191,7 +195,7 @@
     reset.addEventListener("click", () => { draft = { cats: [...allA], vc: false, fa: false }; refresh(); });
     fa.addEventListener("change", () => {
       draft = { ...draft, fa: fa.checked };
-      if (fa.checked && !draft.cats.length && !draft.vc) draft.cats = [...allA];              // Firearm only narrows something: with nothing ticked, that is all offenses
+      if (fa.checked && !draft.cats.length && !draft.vc) draft.cats = [...allA];              // Firearm used narrows something: with nothing ticked, that is all offenses
       refresh();
     });
     host.addEventListener("keydown", (e) => { if (e.key === "Escape" && !panel.hidden) { e.stopPropagation(); closePanel(true); } });

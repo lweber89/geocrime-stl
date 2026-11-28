@@ -28,8 +28,8 @@ test("label says what is chosen in a few words", () => {
   assert.equal(WHAT.label(none, { gb: true }), "All offenses + arrest-only");
   assert.equal(WHAT.label({ ...none, cats: ["Robbery"] }), "Robbery");
   assert.equal(WHAT.label({ ...none, cats: ["Robbery", "Larceny"] }), "2 categories");
-  assert.equal(WHAT.label({ ...none, fa: true, cats: ["Robbery"] }), "Robbery · Firearm");
-  assert.equal(WHAT.label({ ...none, vc: true, fa: true }), "Violent crime · Firearm");
+  assert.equal(WHAT.label({ ...none, fa: true, cats: ["Robbery"] }), "Robbery · Firearm used");
+  assert.equal(WHAT.label({ ...none, vc: true, fa: true }), "Violent crime · Firearm used");
   const all = { ...none, vc: true, cats: [...violent.keys()] };
   assert.equal(WHAT.label(all, { violent }), "Violent crime", "every category it covers ticked: just violent crime");
   assert.equal(WHAT.label({ ...all, cats: ["Robbery"] }, { violent }), "Violent crime · Robbery");
