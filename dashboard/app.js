@@ -652,7 +652,10 @@
     $("shadeBtn").setAttribute("aria-pressed", String(shaded));
     $("shadeBtn").textContent = (shaded ? (mode === "wards" ? "Wards" : "Neighborhoods") : "Shade by area") + " ▾";
     const unmapped = filtered.length - pts.length;
-    $("legnote").textContent = $("rangeNote").textContent = `${fmtDay(bounds.from)} – ${fmtDay(bounds.to)} · ${filtered.length.toLocaleString()} offenses${unmapped ? ` (${unmapped} not shown on the map)` : ""}`;
+    const period = `${fmtDay(bounds.from)} – ${fmtDay(bounds.to)}`, total = `${filtered.length.toLocaleString()} offenses`;
+    $("rangeNote").textContent = `${period} · ${total}${unmapped ? ` (${unmapped} not shown on the map)` : ""}`;      // the badge over the map stays one line
+    // in the legend each fact has its own line, so the legend keeps the same shape from view to view (all values here are numbers and dates)
+    $("legnote").innerHTML = `<div>${period}</div><div>${total}</div>` + (unmapped ? `<div class="legsub">${unmapped.toLocaleString()} not shown on the map</div>` : "");
     const unmappedTip = unmapped ? "Not shown on the map: withheld for privacy (sensitive offenses) or no usable address. They are still counted. See Methodology." : "";
     $("legnote").title = $("rangeNote").title = unmappedTip;
     $("mapnote").textContent = mode === "wards" || mode === "nbhds" ? `${mode === "wards" ? "Wards are" : "Neighborhoods are"} shaded by offenses per 1,000 residents. Busy shopping and work areas can look high because few people live there. Click ${mode === "wards" ? "a ward" : "a neighborhood"} to zoom in.`

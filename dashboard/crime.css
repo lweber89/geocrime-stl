@@ -220,6 +220,7 @@ table.hot th.sortable[aria-sort="descending"]::after { content: "↓"; visibilit
 .heatbar { height: 10px; border-radius: 3px; width: 100%; }
 .legend .heatends { display: flex; justify-content: space-between; margin-top: 2px; }
 .legnote:empty { display: none; }
+.legnote .legsub { font-weight: 400; color: var(--muted, #6b6e70); }
 @media (min-width: 761px) { .mapbadge { display: none; } }
 #legend { display: block; }
 .legnote { display: block; }
