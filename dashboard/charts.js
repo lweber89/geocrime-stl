@@ -349,6 +349,7 @@
   // ------------------------------------------------------------ page
   function renderAll() {
     writeState();
+    WHATPANEL.note($("gbnote"), area, { groupB: CRIME.groupBOn(), hasB: D.groupBCats.length > 0 }, () => whatPanel && whatPanel.open());      // arrest-only offenses: in or out of the totals
     scoped = D.records.filter(areaMatcher());
     const pb = periodBounds(), inPeriod = scoped.filter((a) => a.date >= pb.from && a.date <= pb.to);
     $("areaTitle").textContent = describeArea();

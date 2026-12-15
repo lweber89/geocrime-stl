@@ -205,8 +205,23 @@
     return {
       set(v) { applied = { cats: [], vc: false, fa: false, ...v }; draft = drafted(); refresh(); },
       close: () => closePanel(false),
+      open: () => { if (panel.hidden) openPanel(); const gbh = heads.get(GB); if (gbh) gbh.cb.focus(); },      // lands on the Arrest-only group: that is why the visitor came
     };
   }
 
-  window.WHATPANEL = { mount };
+  // The one line under the totals that says whether arrest-only offenses are in them (see WHAT.groupBNote).
+  // `onInclude` runs when "Include them" is pressed (the pages open the What menu).
+  function note(el, state, ctx, onInclude) {
+    const kind = WHAT.groupBNote(state, ctx);
+    el.textContent = "";
+    el.hidden = !kind;
+    if (!kind) return;
+    if (kind === "on") { el.textContent = "Includes arrest-only offenses (recorded only when someone is arrested)."; return; }
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "linkbtn"; b.textContent = "Include them";
+    b.addEventListener("click", () => setTimeout(onInclude, 0));      // after the page's click-outside handler has run, which would close the menu at once
+    el.append("Arrest-only offenses are not included. ", b);
+  }
+
+  window.WHATPANEL = { mount, note };
 })();

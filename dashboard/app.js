@@ -705,7 +705,9 @@
       th.setAttribute("aria-sort", th.dataset.sort === sortKey ? (sortDir > 0 ? "ascending" : "descending") : "none"));
   }
 
-  function renderAll() { renderTiles(); renderMap(); renderTable(); }
+  // the line under the totals about arrest-only offenses (WHAT.groupBNote says when it shows)
+  const renderGbNote = () => WHATPANEL.note($("gbnote"), whatValue(), { groupB: CRIME.groupBOn(), hasB: D.groupBCats.length > 0 }, () => whatPanel && whatPanel.open());
+  function renderAll() { renderTiles(); renderGbNote(); renderMap(); renderTable(); }
 
   // ------------------------------------------------------------ wiring
   function wire() {

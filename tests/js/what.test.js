@@ -166,3 +166,15 @@ test("label names whole groups when exactly those are ticked", () => {
   assert.equal(L(["Assault", "Rape", "Larceny"]), "3 categories", "a whole group plus a bit of another: a count");
   assert.equal(L(["Assault"]), "Assault");
 });
+
+test("the arrest-only note is for All offenses and for when arrest-only is in", () => {
+  const ctx = { groupB: false, hasB: true };
+  assert.equal(WHAT.groupBNote({ cats: [], vc: false, fa: false }, ctx), "off", "all offenses, arrest-only left out: say so");
+  assert.equal(WHAT.groupBNote({ cats: [], vc: false, fa: true }, ctx), "off", "Firearm used does not change that");
+  assert.equal(WHAT.groupBNote({ cats: ["Robbery"], vc: false, fa: false }, ctx), null, "the visitor picked categories: no note");
+  assert.equal(WHAT.groupBNote({ cats: [], vc: true, fa: false }, ctx), null, "Violent crime leaves arrest-only out by definition");
+  assert.equal(WHAT.groupBNote({ cats: [], vc: false, fa: false }, { groupB: true, hasB: true }), "on");
+  assert.equal(WHAT.groupBNote({ cats: ["Trespass"], vc: false, fa: false }, { groupB: true, hasB: true }), "on", "one arrest-only category ticked");
+  assert.equal(WHAT.groupBNote({ cats: [], vc: false, fa: false }, { groupB: false, hasB: false }), null, "a feed with no arrest-only categories says nothing");
+  assert.equal(WHAT.groupBNote({ cats: [], vc: false, fa: false }, null), null);
+});
