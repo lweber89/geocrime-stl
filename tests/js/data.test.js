@@ -31,10 +31,12 @@ test("lockExtent keeps the whole-city zoom as the minimum, sets no hard pan limi
 
 test("lockExtent sends any move that ends with the map center off the city back to the whole-city view", () => {
   const h = {}, fits = [];
-  let center = { lat: 38.6, lng: -90.2 };
+  let center = { lat: 38.6, lng: -90.2 }, zoom = 11;
   const map = {
     getSize: () => ({ x: 800, y: 600 }), getBoundsZoom: () => 11, setMinZoom() {},
-    on: (ev, fn) => { h[ev] = fn; }, once() {}, getCenter: () => center, fitBounds: (b, o) => fits.push([b, o]),
+    getZoom: () => zoom, getMinZoom: () => 11,
+    on: (ev, fn) => { h[ev] = fn; }, once: (ev, fn) => fn(),      // the glide ends at once, so the guard resets
+    getCenter: () => center, fitBounds: (b, o) => fits.push([b, o]),
   };
   const city = [[38.5, -90.3], [38.7, -90.1]];
   CRIME.lockExtent(map, city);
@@ -45,6 +47,12 @@ test("lockExtent sends any move that ends with the map center off the city back 
   assert.equal(fits.length, 1);
   assert.deepEqual(fits[0][0], city);
   assert.deepEqual(fits[0][1], { padding: [20, 20] });    // same padding as the Reset button
+  zoom = 14;                                              // zoomed in on a ward: a pan that ends off the city is left alone
+  h.moveend();
+  assert.equal(fits.length, 1);
+  zoom = 11.004;                                          // within rounding of the whole-city zoom: still counts as whole-city
+  h.moveend();
+  assert.equal(fits.length, 2);
 });
 
 test("pct writes a change as a sign and a number, with no color needed", () => {

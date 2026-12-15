@@ -52,7 +52,8 @@
     <h2>How it is processed</h2>
     <ul>
       <li><strong>Locations.</strong> Coordinates come from the police data. Offenses with no coordinates, or with coordinates outside the City of St. Louis, are removed when the data is cleaned, so they are not in any count on this site.
-        A small number of rows (<span id="unmapped">…</span> in the current data) are in an unassigned police district and have unreliable addresses, so they are counted but not mapped.</li>
+        A small number of rows (<span id="unmapped">…</span> in the current data) are in an unassigned police district and have unreliable addresses, so they are counted but not mapped.
+        The map's "(N not shown on the map)" counts every offense in your selection that has no dot: those withheld for privacy (see <a href="#privacy">Privacy and withheld locations</a>) and those without a usable address. They are included in every total, chart and ranking.</li>
       <li><strong>Same place, same dot.</strong> One address is sometimes recorded at points a few meters apart. Points within about 30 meters of an address's most common point are moved onto it, so one store is one dot.</li>
       <li><strong>Wards.</strong> Each offense is placed in one of the City's 14 wards (boundaries in effect since 2023) from its coordinates.
         Neighborhoods and wards do not nest, so a neighborhood can be split across wards.</li>

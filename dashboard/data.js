@@ -126,7 +126,7 @@
 
   // Keep a Leaflet map on the city. The person can zoom in anywhere but cannot zoom out past the whole-city view, and if
   // any move (a drag, the keyboard, a flick) ends with the middle of the map off the city, the map glides back to the
-  // whole-city view, the same view the Reset button gives. `bounds` is [[south, west], [north, east]]. There is no hard
+  // whole-city view (only from the whole-city zoom; when zoomed in, panning is free), the same view the Reset button gives. `bounds` is [[south, west], [north, east]]. There is no hard
   // pan limit: one made a ward on the edge of the city impossible to center, because its view reaches past the limit.
   // The whole-city zoom depends on the size of the map box, so it is worked out again whenever the box changes size.
   function lockExtent(map, bounds) {
@@ -140,6 +140,7 @@
     let snapping = false;
     map.on("moveend", () => {
       if (snapping) return;
+      if (map.getZoom() > map.getMinZoom() + 0.01) return;   // zoomed in on a ward or neighborhood: panning stays free
       const c = map.getCenter();
       if (c.lat >= bounds[0][0] && c.lat <= bounds[1][0] && c.lng >= bounds[0][1] && c.lng <= bounds[1][1]) return;
       snapping = true;
