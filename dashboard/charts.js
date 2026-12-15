@@ -319,6 +319,7 @@
   }
 
   // ------------------------------------------------------------ tiles
+  let catTypeMap = null;                       // category -> type, from the loaded rows
   function drawTiles(inPeriod, pb) {
     const n = inPeriod.length, pct = (x) => (n ? Math.round((100 * x) / n) + "%" : "–");
     const pop = populationOfArea();
@@ -331,12 +332,14 @@
       : [CRIME.pct(n, prior), `vs. ${pp.label} (${num(prior)})`];
     const r = WHEN.resolve(when, D.months.map((x) => x.m));
     const words = r.kind === "all" ? "all dates" : r.kind === "preset" ? `last ${r.n} months` : r.kind === "ytd" ? `year to date, ${WHEN.dates(when, D.months.map((x) => x.m))}` : WHEN.dates(when, D.months.map((x) => x.m));
+    if (!catTypeMap) catTypeMap = new Map(D.records.map((a) => [a.cat, a.type]));
+    const show = WHAT.tileRules(area, catTypeMap);                 // drop tiles the choice itself turns into 100% or 0%
     const tiles = [
       [num(n), `reported offenses, ${words}`],
       pop ? [(Math.round((10000 * n) / pop) / 10).toLocaleString(), `per 1,000 residents in this period (${num(pop)} people, 2020 census)`] : null,
       change,
-      [pct(inPeriod.filter((a) => a.type === "Person").length), "crimes against persons"],
-      [pct(inPeriod.filter((a) => a.firearm).length), "involved a firearm"],
+      show.persons ? [pct(inPeriod.filter((a) => a.type === "Person").length), "crimes against persons"] : null,
+      show.firearm ? [pct(inPeriod.filter((a) => a.firearm).length), "involved a firearm"] : null,
     ].filter(Boolean);
     $("tiles").replaceChildren(...tiles.map(([v, l]) => {
       const d = document.createElement("div"); d.className = "tile";

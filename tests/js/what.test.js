@@ -178,3 +178,17 @@ test("the arrest-only note is for All offenses and for when arrest-only is in", 
   assert.equal(WHAT.groupBNote({ cats: [], vc: false, fa: false }, { groupB: false, hasB: false }), null, "a feed with no arrest-only categories says nothing");
   assert.equal(WHAT.groupBNote({ cats: [], vc: false, fa: false }, null), null);
 });
+
+test("share tiles are dropped when the choice itself fixes them", () => {
+  const types = new Map([["Aggravated Assault", "Person"], ["Homicide", "Person"], ["Robbery", "Property"], ["Burglary", "Property"], ["Vandalism", "Society"]]);
+  const all = WHAT.tileRules({ cats: [], vc: false, fa: false }, types);
+  assert.deepEqual(all, { firearm: true, persons: true, topCategory: true }, "everything shown for All offenses");
+  assert.equal(WHAT.tileRules({ cats: [], vc: false, fa: true }, types).firearm, false, "Firearm used: the firearm share would read 100%");
+  assert.equal(WHAT.tileRules({ cats: ["Aggravated Assault", "Homicide"], vc: false, fa: false }, types).persons, false, "only Persons: always 100%");
+  assert.equal(WHAT.tileRules({ cats: ["Robbery", "Burglary"], vc: false, fa: false }, types).persons, false, "no Persons at all: always 0%");
+  assert.equal(WHAT.tileRules({ cats: ["Aggravated Assault", "Robbery"], vc: false, fa: false }, types).persons, true, "a mix says something");
+  assert.equal(WHAT.tileRules({ cats: ["Robbery"], vc: false, fa: false }, types).topCategory, false, "one category: the most common one is that one");
+  assert.equal(WHAT.tileRules({ cats: ["Robbery", "Burglary"], vc: false, fa: false }, types).topCategory, true);
+  assert.equal(WHAT.tileRules({ cats: [], vc: true, fa: false }, types).persons, true, "Violent crime mixes Persons and Robbery");
+  assert.equal(WHAT.tileRules(null, types).firearm, true, "no choice yet: nothing dropped");
+});

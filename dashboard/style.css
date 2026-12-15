@@ -87,7 +87,7 @@ body > .mapwrap .maptools { right: 26px; }
 .chip:has(input:checked) { border-color: var(--accent); }
 
 .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; padding-bottom: 12px; }
-.tile { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 14px; }
+.tile { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 14px; min-width: 0; overflow-wrap: anywhere; }
 .tile .v { font-size: 24px; font-weight: 600; }
 .tile .l { color: var(--ink-2); font-size: 12.5px; }
 

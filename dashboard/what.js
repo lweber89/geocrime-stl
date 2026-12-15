@@ -150,7 +150,16 @@
     return s && !s.vc && !(s.cats && s.cats.length) ? "off" : null;
   };
 
-  const api = { matches, label, groupBNote, violentCats, fromLink, groups, toggleCat, toggleGroup, groupState, setViolent, clear, expand, normalize };
+  // Which share tiles say something under this choice. A share that the choice itself fixes reads 100% or 0% and only looks like a bug:
+  //   firearm: hidden while Firearm used is on; persons: only when the chosen categories mix Persons with other types;
+  //   topCategory: hidden when exactly one category is chosen. `catTypes` is a Map of category -> type (Person, Property ...).
+  const tileRules = (s, catTypes) => {
+    const picked = s && s.cats && s.cats.length ? s.cats : [...catTypes.keys()];
+    const types = new Set(picked.map((c) => catTypes.get(c)).filter(Boolean));
+    return { firearm: !(s && s.fa), persons: types.has("Person") && types.size > 1, topCategory: picked.length !== 1 };
+  };
+
+  const api = { matches, label, groupBNote, tileRules, violentCats, fromLink, groups, toggleCat, toggleGroup, groupState, setViolent, clear, expand, normalize };
   if (typeof module !== "undefined" && module.exports) module.exports = api;      // so tests can load this file in Node
   else window.WHAT = api;
 })();

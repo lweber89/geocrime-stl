@@ -226,8 +226,11 @@
     return [(Math.round((10 * 1000 * n) / pop) / 10).toLocaleString(), `offenses per 1,000 residents in this period (${where}, 2020 census)`];
   }
 
+  let catTypeMap = null;                       // category -> type, from the loaded rows (rebuilt when the page reloads with arrest-only on)
   function renderTiles() {
     const n = filtered.length;
+    if (!catTypeMap) catTypeMap = new Map(D.records.map((a) => [a.cat, a.type]));
+    const show = WHAT.tileRules(whatValue(), catTypeMap);          // drop tiles the choice itself turns into 100% or 0%
     const pct = (x) => (n ? Math.round((100 * x) / n) + "%" : "–");
     const counts = new Map();
     filtered.forEach((a) => counts.set(a.cat, (counts.get(a.cat) || 0) + 1));
@@ -235,9 +238,9 @@
     const t = [
       [n.toLocaleString(), "offenses"],
       [CRIME.incidents(filtered).toLocaleString(), "incidents (one can include several offenses)"],
-      [pct(filtered.filter((a) => a.type === "Person").length), "crimes against persons"],
-      [pct(filtered.filter((a) => a.firearm).length), "involved a firearm"],
-      [top ? top[0] : "–", top ? `most common category (${top[1].toLocaleString()})` : "most common category", "sm"],
+      show.persons ? [pct(filtered.filter((a) => a.type === "Person").length), "crimes against persons"] : null,
+      show.firearm ? [pct(filtered.filter((a) => a.firearm).length), "involved a firearm"] : null,
+      show.topCategory ? [top ? top[0] : "–", top ? `most common category (${top[1].toLocaleString()})` : "most common category", "sm"] : null,
       changeTile(n),
       rateTile(n),
     ];
