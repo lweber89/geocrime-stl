@@ -8,7 +8,13 @@
   const CITY_SQ_MILES = 62.11, METERS_PER_MILE = 1609.344;
   const CITY_BOUNDS = [[38.532, -90.32], [38.774, -90.166]];
   const CITY_MAX_MONTHS = 6;                                  // whole-city views are limited to 6 months of dots; a ward or neighborhood can show any period
-  const HEAT = { 0.2: "#ffe08a", 0.45: "#fdae61", 0.7: "#f46d43", 0.9: "#d73027", 1.0: "#7f0000" };
+  // the heat gradient and the area shading are one teal ramp. On the light map more = darker; on the dark map the ramp
+  // runs the other way (more = brighter), because a dark teal would vanish into dark tiles.
+  const isDark = () => (matchMedia("(prefers-color-scheme: dark)").matches && document.documentElement.dataset.theme !== "light")
+    || document.documentElement.dataset.theme === "dark";
+  const HEAT_LIGHT = { 0.2: "#9fe1cb", 0.45: "#5dcaa5", 0.7: "#1d9e75", 0.9: "#0f6e56", 1.0: "#04342c" };
+  const HEAT_DARK = { 0.2: "#0f6e56", 0.45: "#1d9e75", 0.7: "#5dcaa5", 0.9: "#9fe1cb", 1.0: "#e1f5ee" };
+  const heatRamp = () => (isDark() ? HEAT_DARK : HEAT_LIGHT);
   const $ = (id) => document.getElementById(id);
   const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -500,7 +506,9 @@
   }
 
   // ---- ward map: each ward shaded by offenses per 1,000 residents, in five equal-sized groups of wards
-  const WARD_COLORS = ["#fff1d6", "#fdd49e", "#fc8d59", "#d7301f", "#7f0000"];
+  const WARD_LIGHT = ["#d4f1e6", "#9fe1cb", "#5dcaa5", "#1d9e75", "#085041"];        // teal: apart from every offense-type colour
+  const WARD_DARK = ["#16463d", "#1d7a63", "#2fb58c", "#7fdcbc", "#d4f5ea"];
+  const wardColors = () => (isDark() ? WARD_DARK : WARD_LIGHT);
   const NO_RATE_COLOR = "#b9b7b0";
 
   const MIN_RATE_POP = 500;      // neighborhoods with fewer residents get a count but no rate (parks, industrial areas)
@@ -521,6 +529,7 @@
     const inWard = !isW && $("ward").value ? wardNbhds.get($("ward").value) : null;
     const dim = (k) => (sel ? sel !== k : inWard ? !inWard.has(k) : false);
     const fmt = (x) => (Math.round(x * 10) / 10).toLocaleString();
+    const WARD_COLORS = wardColors();       // must come before the layer: its style function reads it
     wardLayer = L.geoJSON({ type: "FeatureCollection", features: [...feats.values()] }, {
       style: (ft) => {
         const k = key(ft), d = dim(k);
@@ -539,7 +548,7 @@
     $("legend").innerHTML = `<div style="margin-bottom:4px"><strong>Offenses per 1,000 residents</strong></div>` + WARD_COLORS.map((c, i) =>
       `<div><i style="background:${c};width:14px;height:14px;border-radius:3px"></i>${fmt(edges[i])} – ${fmt(edges[i + 1])}</div>`).join("")
       + (isW ? "" : `<div><i style="background:${NO_RATE_COLOR};width:14px;height:14px;border-radius:3px"></i>Fewer than ${MIN_RATE_POP} residents</div>`)
-      + `<div class="muted" style="margin-top:4px">Darkest = highest fifth of ${isW ? "wards" : "neighborhoods"}</div>`;
+      + `<div class="muted" style="margin-top:4px">${isDark() ? "Brightest" : "Darkest"} = highest fifth of ${isW ? "wards" : "neighborhoods"}</div>`;
   }
 
   // Subtle blue outlines that follow the area: wards for the whole city, neighborhoods inside a chosen ward,
@@ -588,8 +597,20 @@
   }
 
   function legendForDots() {
-    $("legend").innerHTML = TYPES.map((t) => `<div><i style="background:${typeColor(t)};width:12px;height:12px"></i>${esc(t)}</div>`).join("")
-      + `<div class="muted" style="margin-top:4px">Larger ring = more offenses at that spot</div>`;
+    const swatch = (t) => t === "Other"
+      ? `<i style="background:var(--other-fill);border:2px solid var(--other-ring);width:8px;height:8px"></i>`
+      : `<i style="background:${typeColor(t)};width:12px;height:12px"></i>`;
+    $("legend").innerHTML = TYPES.map((t) => `<div>${swatch(t)}${esc(t)}</div>`).join("")
+      + `<div class="muted" style="margin-top:4px">Larger circle = more offenses at that spot</div>`;
+  }
+
+  // the legend for the heat layer: the ramp itself, so the colours mean something
+  function legendForHeat() {
+    const stops = Object.entries(heatRamp()).sort((x, y) => x[0] - y[0]).map(([p, c]) => `${c} ${Math.round(p * 100)}%`).join(", ");   // numeric order: the key "1.0" would otherwise sort first
+    $("legend").innerHTML = `<div style="margin-bottom:4px"><strong>Heat</strong></div>`
+      + `<div class="heatbar" style="background:linear-gradient(to right, ${stops})"></div>`
+      + `<div class="heatends"><span>Fewer offenses nearby</span><span>More</span></div>`
+      + `<div class="muted" style="margin-top:4px">Shows where offenses cluster, not how many. Switch to Locations to see the types.</div>`;
   }
 
   // the searched address: a ring showing the radius, and a dot on the address itself
@@ -641,9 +662,9 @@
     $("mapnote").hidden = !$("mapnote").textContent;
     if (mode === "wards" || mode === "nbhds") { renderAreas(mode); return; }
     renderOutlines();
-    legendForDots();
+    if (heat) legendForHeat(); else legendForDots();
     if (heat) {
-      heatLayer = L.heatLayer(pts.map((a) => [a.lat, a.lon]), { radius: 14, blur: 18, maxZoom: 15, gradient: HEAT }).addTo(map);
+      heatLayer = L.heatLayer(pts.map((a) => [a.lat, a.lon]), { radius: 14, blur: 18, maxZoom: 15, gradient: heatRamp() }).addTo(map);
       return;
     }
     const groups = new Map();
@@ -656,12 +677,14 @@
       list, worst: list.reduce((w, a) => (TYPES.indexOf(a.type) < TYPES.indexOf(w) ? a.type : w), "Other"),
     })).sort((a, b) => TYPES.indexOf(b.worst) - TYPES.indexOf(a.worst));   // worst drawn last, on top
     const surface = css("--surface");
+    const ring = css("--other-ring"), ringFill = css("--other-fill");
     for (const g of ordered) {
-      const a = g.list[0];
-      L.circleMarker([a.lat, a.lon], {
-        radius: 5 + Math.min(10, 2.2 * Math.sqrt(g.list.length - 1)), color: surface, weight: 2,
-        fillColor: typeColor(g.worst), fillOpacity: 0.9,
-      }).on("click", () => { if (!pinMode) openPanel(g.list); }).addTo(pointLayer);
+      const a = g.list[0], radius = 5 + Math.min(10, 2.2 * Math.sqrt(g.list.length - 1));
+      const styles = CRIME.dotStyle(g.worst, radius, { surface, fill: typeColor(g.worst), ring, ringFill });
+      styles.forEach((st, i) => {
+        const m = L.circleMarker([a.lat, a.lon], st).addTo(pointLayer);
+        if (i === styles.length - 1) m.on("click", () => { if (!pinMode) openPanel(g.list); });
+      });
     }
   }
 

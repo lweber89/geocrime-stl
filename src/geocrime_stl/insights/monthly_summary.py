@@ -107,9 +107,9 @@ def plot_monthly_maps(data_pkg) -> None:
     # Method-wide Color Palette Definition
     palette = {
         "all": "#6B6E70",
-        "person": "#2B5C8F",
-        "property": "#912A26",
-        "society": "#3F7A50", 
+        "person": "#D55E00",      # vermillion  } the Okabe-Ito set, chosen to stay distinct for colour-blind readers;
+        "property": "#0072B2",    # blue        } the same colours as the St. Louis Crime Data Explorer
+        "society": "#E69F00",     # orange      }
         "bg_map": "#F2F0EA", 
         "bg_edge": "#D3CFC7" 
     }
