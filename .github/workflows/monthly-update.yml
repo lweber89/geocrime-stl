@@ -1,6 +1,6 @@
 # Adds each new month of SLMPD crime data and republishes the site.
 #
-# SLMPD posts a month around the 5th of the next one. This runs every day from the 7th to the 12th, starting at 12:03 UTC
+# SLMPD posts a month around the 5th of the next one. This runs every day from the 5th to the 12th, starting at 12:03 UTC
 # (about 6 am Central in winter, 7 am in summer; GitHub's schedule is UTC only and can start a few minutes late):
 #   - if the master dataset already has last month, it does nothing;
 #   - if the police have not posted it yet, it ends quietly and tries again tomorrow;
@@ -12,7 +12,7 @@ name: monthly-update
 
 on:
     schedule:
-        - cron: "3 12 7-12 * *"
+        - cron: "3 12 5-12 * *"
     workflow_dispatch:
 
 concurrency:
