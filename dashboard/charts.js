@@ -61,6 +61,7 @@
     if (when !== "l12") p.set("when", when);
     history.replaceState(null, "", p.toString() ? "#" + p : location.pathname);
     document.querySelectorAll('a[data-nav="map"]').forEach((link) => { link.href = "./" + (p.toString() ? "#" + p : ""); });
+    // Hotspots is paused (no nav link, so `hot` is null and this does nothing); it applies again when the link comes back
     const hot = document.querySelector('a[data-nav="hotspots"]');
     if (hot) hot.href = FILTERS.link("hotspots", { ward: area.ward, nbhd: area.nbhd, pt: area.pt, lbl: area.lbl, radius: area.radius, cats: area.cats, vc: area.vc, fa: area.fa, gb: CRIME.groupBOn(), when: when !== "l12" ? when : "" });
   }

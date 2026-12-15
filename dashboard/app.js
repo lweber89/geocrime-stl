@@ -111,6 +111,7 @@
     history.replaceState(null, "", p.toString() ? "#" + p : location.pathname);
     const charts = document.querySelector('a[data-nav="charts"]');       // the Charts page opens on the same area and filters
     if (charts) charts.href = "charts.html" + (p.toString() ? "#" + p : "");
+    // Hotspots is paused (no nav link, so `hot` is null and this does nothing); it applies again when the link comes back
     const hot = document.querySelector('a[data-nav="hotspots"]');          // Hotspots takes the category, firearm and (when it has a matching preset) the period
     if (hot) hot.href = FILTERS.link("hotspots", { ...FILTERS.parse(p.toString()), when: f.when });      // Hotspots takes the map's period too, even the default (Charts keeps its own 12 months)
   }

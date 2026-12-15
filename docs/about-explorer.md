@@ -10,13 +10,11 @@ It covers reported offenses inside the City of St. Louis from **January 2024** a
 
 **Charts.** The most common offenses, time of day, day of week, offenses per month, and year over year, all for the filters you pick.
 
-**Hotspots.** Where offenses cluster. Hexagonal cells (250 m across) show density, with rankings by neighborhood, ward and street block, and a comparison with the previous equal-length period.
-
 **Methodology.** How the numbers are made, in plain language. Read this before drawing conclusions from any figure.
 
 ## Good to know
 
-- **Sharing a view.** The address-bar link holds the whole view (offense, period, ward, pin and so on). Copy it to share exactly what you are looking at, and the Charts and Hotspots pages carry the same filters.
+- **Sharing a view.** The address-bar link holds the whole view (offense, period, ward, pin and so on). Copy it to share exactly what you are looking at, and the Charts page carries the same filters.
 - **Sensitive offenses are counted but not shown on the map.** Sexual offenses, human trafficking, nonviolent family offenses and kidnapping/abduction appear in every total and chart, but have no address or dot; their location is rounded to a cell of about 250 m. The full list is on the Methodology page.
 - **"All Other Offenses"** is a catch-all category. It is included in totals but left out of "most common" rankings, because it would otherwise always come first.
 - **Times.** Records with a missing time are stored as 00:00; the time-of-day charts leave 00:00 and 12:00 out.
