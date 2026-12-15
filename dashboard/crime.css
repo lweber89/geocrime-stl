@@ -1,36 +1,42 @@
 /* crime.css: loaded AFTER style.css. Overrides the colour tokens and adds the few rules
    the crime map needs, so the original style.css never has to be edited.
 
-   Offense-type colours follow common crime-mapping practice:
-   red = against persons, blue = property, purple = society, gray = other/catch-all.
-   The hex values were checked with the dataviz palette validator (colour-blind separation and contrast)
-   in light and dark. Gray is deliberately neutral for the catch-all bucket. The types are always named in a
-   legend or label, never shown by colour alone. */
+   Offense-type colours are the Okabe-Ito set, built to stay distinct for colour-blind viewers (the reference
+   crime map uses the same family): vermillion = against persons, blue = property, orange = society.
+   Other (the catch-all) is not a colour at all: it is drawn as a charcoal ring with a halo, so it cannot fade into
+   the gray basemap. Area shading and heat use a teal ramp, apart from every type colour. The types are always
+   named in a legend or label, never shown by colour alone. */
 
 :root {
   --accent: #26313f;           /* UI accent is now a neutral slate so data colours are the only saturated colours */
-  --type-person:   #c4302b;
-  --type-property: #2a78d6;
-  --type-society:  #7a3b9e;
-  --type-other:    #7d7a72;
+  --type-person:   #d55e00;
+  --type-property: #0072b2;
+  --type-society:  #e69f00;
+  --type-other:    #5b6068;     /* solid fill for bars and swatches */
+  --other-ring:    #2b2f36;     /* the map's Other ring */
+  --other-fill:    #ffffff;
   --outline:       #3b78c2;     /* subtle blue area outlines (wards, neighborhoods) */
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --accent: #4b5d73;
-    --type-person:   #e8604f;
-    --type-property: #5198e8;
-    --type-society:  #a05fcf;
-    --type-other:    #918e88;
+    --type-person:   #ff8f4d;
+    --type-property: #56b4e9;
+    --type-society:  #f5c242;
+    --type-other:    #a8adb6;
+    --other-ring:    #e6e8eb;
+    --other-fill:    #191919;
     --outline:       #7db2ee;
   }
 }
 :root[data-theme="dark"] {
   --accent: #4b5d73;
-  --type-person:   #e8604f;
-  --type-property: #5198e8;
-  --type-society:  #a05fcf;
-  --type-other:    #918e88;
+  --type-person:   #ff8f4d;
+  --type-property: #56b4e9;
+  --type-society:  #f5c242;
+  --type-other:    #a8adb6;
+  --other-ring:    #e6e8eb;
+  --other-fill:    #191919;
   --outline:       #7db2ee;
 }
 
@@ -213,6 +219,9 @@ table.hot th.sortable[aria-sort="descending"]::after { content: "↓"; visibilit
 /* the period and total sit at the top of the legend (top right) on wide screens, so nothing overlaps the layer buttons;
    on phones the legend is hidden and the small badge at the bottom of the map is used instead */
 .legnote { font-weight: 600; color: var(--ink); max-width: 240px; margin-bottom: 6px; }
+.legend { width: 240px; max-width: 100%; box-sizing: border-box; }               /* a steady width, whatever the longest line says */
+.heatbar { height: 10px; border-radius: 3px; width: 100%; }
+.legend .heatends { display: flex; justify-content: space-between; margin-top: 2px; }
 .legnote:empty { display: none; }
 @media (min-width: 761px) { .mapbadge { display: none; } }
 #legend { display: block; }

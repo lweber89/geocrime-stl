@@ -171,7 +171,21 @@
   // what data exists, so it is not mistaken for the period the person has chosen.
   const dataNote = (months) => `Data available: ${span(months)} · Updated monthly.`;
 
-  const api = { load, incidents, title, span, dataNote, lockExtent, pct, MIN_BASE, carryGroupB, setGroupB, groupBOn: () => groupBOn };
+  // How one dot is drawn, as a list of Leaflet circleMarker option sets (drawn in order, the last one takes the click).
+  // Person, Property and Society are filled dots with a surface-colored edge. Other is a charcoal ring with a white
+  // (or dark, in dark mode) fill and a wide halo drawn underneath, so it still shows on the gray basemap and does
+  // not depend on color. `c` = { surface, fill (the type color), ring, ringFill }.
+  function dotStyle(type, radius, c) {
+    if (type === "Other") {
+      return [
+        { radius: radius + 1, color: c.surface, weight: 5, fill: false, interactive: false },
+        { radius, color: c.ring, weight: 2, fillColor: c.ringFill, fillOpacity: 1 },
+      ];
+    }
+    return [{ radius, color: c.surface, weight: 2, fillColor: c.fill, fillOpacity: 0.9 }];
+  }
+
+  const api = { load, incidents, dotStyle, title, span, dataNote, lockExtent, pct, MIN_BASE, carryGroupB, setGroupB, groupBOn: () => groupBOn };
   if (typeof module !== "undefined" && module.exports) module.exports = api;      // so tests can load this file in Node
   else window.CRIME = api;
 })();
