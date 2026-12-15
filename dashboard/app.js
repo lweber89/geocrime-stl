@@ -597,9 +597,7 @@
   }
 
   function legendForDots() {
-    const swatch = (t) => t === "Other"
-      ? `<i style="background:var(--other-fill);border:2px solid var(--other-ring);width:8px;height:8px"></i>`
-      : `<i style="background:${typeColor(t)};width:12px;height:12px"></i>`;
+    const swatch = (t) => `<i style="background:${t === "Other" ? "var(--other-dot)" : typeColor(t)};width:12px;height:12px"></i>`;
     $("legend").innerHTML = TYPES.map((t) => `<div>${swatch(t)}${esc(t)}</div>`).join("")
       + `<div class="muted" style="margin-top:4px">Larger circle = more offenses at that spot</div>`;
   }
@@ -677,10 +675,10 @@
       list, worst: list.reduce((w, a) => (TYPES.indexOf(a.type) < TYPES.indexOf(w) ? a.type : w), "Other"),
     })).sort((a, b) => TYPES.indexOf(b.worst) - TYPES.indexOf(a.worst));   // worst drawn last, on top
     const surface = css("--surface");
-    const ring = css("--other-ring"), ringFill = css("--other-fill");
+    const other = css("--other-dot");
     for (const g of ordered) {
       const a = g.list[0], radius = 5 + Math.min(10, 2.2 * Math.sqrt(g.list.length - 1));
-      const styles = CRIME.dotStyle(g.worst, radius, { surface, fill: typeColor(g.worst), ring, ringFill });
+      const styles = CRIME.dotStyle(g.worst, radius, { surface, fill: typeColor(g.worst), other });
       styles.forEach((st, i) => {
         const m = L.circleMarker([a.lat, a.lon], st).addTo(pointLayer);
         if (i === styles.length - 1) m.on("click", () => { if (!pinMode) openPanel(g.list); });
