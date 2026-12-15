@@ -119,7 +119,9 @@
 :root[data-theme="dark"] { --series: #9fb3cc; --series-soft: #9fb3cc; --tod-night: #7a889e; --tod-dusk: #5f8fe8; }
 #c-hours .col { stroke: var(--ink-2); stroke-opacity: .35; stroke-width: 1; }
 .chartpage { max-width: 1400px; margin: 0 auto; padding: 0 16px 24px; }
-.areatitle { font-size: 20px; margin: 10px 0; }
+.stripcap { max-width: 1400px; margin: 0 auto; padding: 0 16px 6px; font-size: 13px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-2); }
+.areatitle { font-size: 20px; margin: 10px 0 4px; }
+.viewline { margin: 0 0 12px; color: var(--ink-2); }
 .areatitle .muted { font-size: 14px; font-weight: 400; margin-left: 6px; }
 .empty { padding: 12px; color: var(--ink-2); }
 .addrchip { gap: 8px; }

@@ -178,3 +178,17 @@ test("the arrest-only note is for All offenses and for when arrest-only is in", 
   assert.equal(WHAT.groupBNote({ cats: [], vc: false, fa: false }, { groupB: false, hasB: false }), null, "a feed with no arrest-only categories says nothing");
   assert.equal(WHAT.groupBNote({ cats: [], vc: false, fa: false }, null), null);
 });
+
+test("shares that the choice itself fixes are dropped from the Summary", () => {
+  const violent = new Map([["Aggravated Assault", "all"], ["Robbery", "all"], ["Sex Offenses", "part"]]);
+  const all = ["Aggravated Assault", "Robbery", "Sex Offenses", "Burglary", "Vandalism"];
+  assert.deepEqual(WHAT.shareRules({ cats: [], vc: false, fa: false }, violent, all), { violent: true, firearm: true, topCategory: true }, "All offenses: everything says something");
+  assert.equal(WHAT.shareRules({ cats: [], vc: false, fa: true }, violent, all).firearm, false, "Firearm used: the firearm share would read 100%");
+  assert.equal(WHAT.shareRules({ cats: [], vc: true, fa: false }, violent, all).violent, false, "Violent crime: the violent share would read 100%");
+  assert.equal(WHAT.shareRules({ cats: ["Aggravated Assault", "Robbery"], vc: false, fa: false }, violent, all).violent, false, "only wholly violent categories: 100%");
+  assert.equal(WHAT.shareRules({ cats: ["Burglary", "Vandalism"], vc: false, fa: false }, violent, all).violent, false, "none violent: 0%");
+  assert.equal(WHAT.shareRules({ cats: ["Sex Offenses"], vc: false, fa: false }, violent, all).violent, true, "a partly violent category is a real mix");
+  assert.equal(WHAT.shareRules({ cats: ["Robbery", "Burglary"], vc: false, fa: false }, violent, all).violent, true);
+  assert.equal(WHAT.shareRules({ cats: ["Robbery"], vc: false, fa: false }, violent, all).topCategory, false, "one category: the most common one is that one");
+  assert.equal(WHAT.shareRules(null, violent, all).firearm, true, "no choice yet: nothing dropped");
+});

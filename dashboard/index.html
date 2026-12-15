@@ -31,7 +31,6 @@
   <button class="btn primary" type="submit">See crime near this address</button>
   <button class="btn ghost" type="button" id="pinBtn" aria-pressed="false" title="Click the map to choose a spot instead of typing an address">Drop a pin</button>
   <button class="btn ghost" type="button" id="locBtn" title="Use this device's location (it stays in your browser)">Use my location</button>
-  <button class="btn ghost" type="button" id="reportBtn" hidden>Show report</button>
   <button class="btn ghost" type="button" id="addrClear" hidden>Clear address</button>
   <input type="hidden" id="pt"><input type="hidden" id="lbl">
 </form>
@@ -52,6 +51,7 @@
   <button class="btn ghost" id="csvBtn" type="button" title="Download the offenses shown, as a spreadsheet (CSV)">Download CSV</button>
 </section>
 
+<h2 class="stripcap" id="stripcap"></h2>
 <section class="tiles" id="tiles" aria-live="polite"></section>
 <p class="gbnote small muted" id="gbnote" role="note" hidden></p>
 
@@ -60,11 +60,19 @@
     <div id="map" role="region" aria-label="Offense map"></div>
     <div class="mapbadge" id="rangeNote" aria-live="polite"></div>
     <div class="maptools">
-      <div class="seg" role="group" aria-label="Map layer">
-        <button type="button" data-layer="wards" aria-pressed="false">Wards</button>
-        <button type="button" data-layer="nbhds" aria-pressed="false">Neighborhoods</button>
-        <button type="button" data-layer="points" aria-pressed="true">Locations</button>
-        <button type="button" data-layer="heat" aria-pressed="false">Heat</button>
+      <div class="toolrow">
+        <div class="seg" role="group" aria-label="Map layer">
+          <button type="button" data-layer="points" aria-pressed="true">Locations</button>
+          <button type="button" data-layer="heat" aria-pressed="false">Heat</button>
+        </div>
+        <span class="shadewrap" id="shadeWrap">
+          <button type="button" class="shadebtn" id="shadeBtn" aria-haspopup="true" aria-expanded="false" aria-pressed="false">Shade by area ▾</button>
+          <div class="shademenu" id="shadeMenu" role="group" aria-label="Shade areas by offenses per 1,000 residents" hidden>
+            <button type="button" data-layer="wards" aria-pressed="false">Wards</button>
+            <button type="button" data-layer="nbhds" aria-pressed="false">Neighborhoods</button>
+          </div>
+        </span>
+        <button type="button" class="shadebtn" id="reportBtn" title="Numbers for the view you are looking at: an address, ward, neighborhood or the whole city">Summary</button>
       </div>
       <div class="legend"><div class="legnote" id="legnote"></div><div id="legend"></div></div>
     </div>
@@ -120,6 +128,7 @@
 <script src="where-panel.js"></script>
 <script src="what.js"></script>
 <script src="what-panel.js"></script>
+<script src="strip.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

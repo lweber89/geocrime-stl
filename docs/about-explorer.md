@@ -6,7 +6,7 @@ It covers reported offenses inside the City of St. Louis from **January 2024** a
 
 ## The pages
 
-**Crime map.** Dots, a heatmap, or shading by ward or neighborhood. Filter by offense, firearm use and period. Search an address or drop a pin to get a report for that spot: recent offenses nearby, a trend, and which ward and neighborhood it is in. While a spot is chosen, the ward and neighborhood menus are locked, and the report links to its ward and neighborhood instead.
+**Crime map.** Dots, a heatmap, or shading by ward or neighborhood. Filter by offense, firearm use and period. A steady citywide strip sits at the top. The Summary button gives the numbers for what you are looking at: an address or pin (recent offenses nearby, a trend, and which ward and neighborhood it is in), a neighborhood, a ward, or the whole city. Search an address or drop a pin to get one for that spot. While a spot is chosen, the ward and neighborhood menus are locked, and the report links to its ward and neighborhood instead.
 
 **Charts.** The most common offenses, time of day, day of week, offenses per month, and year over year, all for the filters you pick.
 
