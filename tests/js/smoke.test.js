@@ -86,7 +86,7 @@ sandbox.WHENPANEL = { mount: (host, o) => { panelOpts = o; panelValue = o.value;
 let whereOpts = null, whereValue = null;                          // the Where panel is its own component too (where-panel.js)
 sandbox.WHEREPANEL = { mount: (host, o) => { whereOpts = o; whereValue = o.value; return { set: (v) => { whereValue = v; }, close() {} }; } };
 let whatOpts = null, whatValue = null;                           // and the What panel
-sandbox.WHATPANEL = { mount: (host, o) => { whatOpts = o; whatValue = o.value; return { set: (v) => { whatValue = v; }, close() {}, groupBInput: null }; } };
+sandbox.WHATPANEL = { mount: (host, o) => { whatOpts = o; whatValue = o.value; return { set: (v) => { whatValue = v; }, close() {}, open() {}, groupBInput: null }; }, note() {} };
 getEl("radius").value = "0.5";                                   // the HTML default
 sandbox.window = sandbox;
 vm.createContext(sandbox);

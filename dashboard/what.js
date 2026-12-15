@@ -141,7 +141,16 @@
     return { cats: everyA && (!gb || tickedB.length === B.length) ? [] : [...cats], vc: false, fa: !!s.fa, gb };
   }
 
-  const api = { matches, label, violentCats, fromLink, groups, toggleCat, toggleGroup, groupState, setViolent, clear, expand, normalize };
+  // The note under the totals about arrest-only (Group B) offenses. ctx = { groupB: they are loaded, hasB: the feed has any }.
+  //   "on"  = arrest-only offenses are included; "off" = "All offenses" is on view but they are left out, so say so.
+  // Nothing is said when the visitor picked specific categories (their own choice) or Violent crime (none is violent).
+  const groupBNote = (s, ctx) => {
+    if (!ctx || !ctx.hasB) return null;
+    if (ctx.groupB) return "on";
+    return s && !s.vc && !(s.cats && s.cats.length) ? "off" : null;
+  };
+
+  const api = { matches, label, groupBNote, violentCats, fromLink, groups, toggleCat, toggleGroup, groupState, setViolent, clear, expand, normalize };
   if (typeof module !== "undefined" && module.exports) module.exports = api;      // so tests can load this file in Node
   else window.WHAT = api;
 })();
