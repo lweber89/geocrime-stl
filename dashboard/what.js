@@ -150,7 +150,21 @@
     return s && !s.vc && !(s.cats && s.cats.length) ? "off" : null;
   };
 
-  const api = { matches, label, groupBNote, violentCats, fromLink, groups, toggleCat, toggleGroup, groupState, setViolent, clear, expand, normalize };
+  // Which share lines say something about the current view. A share the choice itself fixes reads 100% or 0% and only looks
+  // like a bug: violent is dropped under Violent crime or when every chosen category is wholly violent (or none is);
+  // firearm is dropped while Firearm used is on; topCategory is dropped when exactly one category is chosen.
+  // `violent` is the Map from violentCats(); `allCats` lists every category in the loaded data.
+  const shareRules = (s, violent, allCats) => {
+    const picked = s && s.cats && s.cats.length ? s.cats : allCats;
+    const flags = picked.map((c) => violent.get(c));
+    return {
+      violent: !(s && s.vc) && flags.some(Boolean) && flags.some((v) => v !== "all"),
+      firearm: !(s && s.fa),
+      topCategory: picked.length !== 1,
+    };
+  };
+
+  const api = { matches, label, shareRules, groupBNote, violentCats, fromLink, groups, toggleCat, toggleGroup, groupState, setViolent, clear, expand, normalize };
   if (typeof module !== "undefined" && module.exports) module.exports = api;      // so tests can load this file in Node
   else window.WHAT = api;
 })();

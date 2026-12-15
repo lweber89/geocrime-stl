@@ -4,6 +4,7 @@
   const TYPES = ["Person", "Property", "Society", "Other"];   // worst first: drives colour priority on the map
   const PAGE = 100;
   const DEFAULT_RADIUS = "0.5", TREND_MONTHS = 24;       // the report chart always shows the latest 24 months
+  const SUMMARY_LABEL = "Summary";                           // the one word for the numbers-for-this-view panel and its button (Lloyd may change it)
   const CITY_SQ_MILES = 62.11, METERS_PER_MILE = 1609.344;
   const CITY_BOUNDS = [[38.532, -90.32], [38.774, -90.166]];
   const CITY_MAX_MONTHS = 6;                                  // whole-city views are limited to 6 months of dots; a ward or neighborhood can show any period
@@ -19,7 +20,7 @@
   let D, filtered = [], sortKey = "t", sortDir = -1, page = 0, open = new Set();
   let map, pointLayer, heatLayer, layerChoice = "auto";   // "auto" picks by date span; the buttons override it
   const DEFAULT_WHEN = "latest";                 // the map opens on the latest month
-  let when = DEFAULT_WHEN, panel = null, cityLimited = false, bounds = null, priorInfo = null;
+  let when = DEFAULT_WHEN, panel = null, cityLimited = false, bounds = null, priorInfo = null, cityStrip = null, curSel = null, summaryOn = false, violentMap = null, allCats = null;
   let wardLayer, outlineLayer, wardCounts = new Map(), nbhdCounts = new Map(), wardFeatures = new Map(), nbhdFeatures = new Map(), wardNbhds = new Map();
   let addrLayer, ringLayer, center = null, curMatches = null, pinMode = false;   // center: the searched address and radius, or null
   let addrSource = "";                                                          // which lookup service found the searched address (shown in the report)
@@ -179,7 +180,7 @@
       if (!WHAT.matches(a, withCat ? sel : { ...sel, cats: [] })) return false;
       return !terms.length || terms.every((t) => a.text.includes(t));
     };
-    curMatches = matches;
+    curMatches = matches; curSel = sel;
     // the numbers in the category menu: offenses of each category in the chosen period and area (ignoring the category choice itself)
     const catCounts = new Map();
     for (const a of D.records) if (a.date >= from && a.date <= to && matches(a, true, true, true, false)) catCounts.set(a.cat, (catCounts.get(a.cat) || 0) + 1);
@@ -195,13 +196,13 @@
     // the comparison period (see when.js): the same months last year for Year to date, otherwise the same number of months right before
     const pp = WHEN.prior(when, D.months.map((x) => x.m)), ppSet = pp ? new Set(pp.months) : null;
     priorInfo = pp ? { count: D.records.filter((a) => ppSet.has(a.t.slice(0, 7)) && matches(a)).length, label: pp.label } : null;
+    cityStrip = { ...STRIP.city(D.records, from, to, ppSet), priorLabel: pp ? pp.label : "" };      // the citywide strip ignores Where and What
     page = 0;
     $("addrClear").hidden = !center;
-    $("reportBtn").hidden = !center;
     $("radiusBox").hidden = !center;
     syncWhere(); syncWhat();
     renderAll();
-    if (center) openReport(); else closePanel();
+    if (center || summaryOn) openReport(); else closePanel();
   }
 
   // ------------------------------------------------------------ tiles
@@ -226,22 +227,11 @@
     return [(Math.round((10 * 1000 * n) / pop) / 10).toLocaleString(), `offenses per 1,000 residents in this period (${where}, 2020 census)`];
   }
 
+  // the strip at the top: the whole city in the chosen period, the same on every Where and What choice (see strip.js)
   function renderTiles() {
-    const n = filtered.length;
-    const pct = (x) => (n ? Math.round((100 * x) / n) + "%" : "–");
-    const counts = new Map();
-    filtered.forEach((a) => counts.set(a.cat, (counts.get(a.cat) || 0) + 1));
-    const top = rankCategories(counts)[0];
-    const t = [
-      [n.toLocaleString(), "offenses"],
-      [CRIME.incidents(filtered).toLocaleString(), "incidents (one can include several offenses)"],
-      [pct(filtered.filter((a) => a.type === "Person").length), "crimes against persons"],
-      [pct(filtered.filter((a) => a.firearm).length), "involved a firearm"],
-      [top ? top[0] : "–", top ? `most common category (${top[1].toLocaleString()})` : "most common category", "sm"],
-      changeTile(n),
-      rateTile(n),
-    ];
-    $("tiles").innerHTML = t.filter(Boolean).map(([v, l, c]) => `<div class="tile"><div class="v ${c || ""}">${esc(v)}</div><div class="l">${esc(l)}</div></div>`).join("");
+    const pop = [...wardFeatures.values()].reduce((x, f) => x + f.properties.pop, 0);
+    STRIP.render($("tiles"), STRIP.tiles({ ...cityStrip, pop, pct: CRIME.pct }));
+    $("stripcap").textContent = "Citywide · " + periodText();
   }
 
   // ------------------------------------------------------------ map
@@ -267,6 +257,8 @@
 
   // ---- details panel: opens when a dot is clicked
   function openPanel(list) {
+    const fromSummary = summaryOn || !!center;
+    summaryOn = false;                       // the dots' details replace the Summary until it is asked for again
     list = [...list].sort((a, b) => b.date - a.date);
     const first = list[0];
     const shown = list.slice(0, 100);
@@ -282,7 +274,7 @@
       </div>`;
     }).join("") + (list.length > shown.length ? `<p class="muted">Showing the newest ${shown.length} of ${list.length}. Use the list or download for the rest.</p>` : "")
       + (first.addr ? `<p><a href="#" class="addr" data-addr="${esc(first.addr)}">Show only this address</a></p>` : "")
-      + (center ? `<p><a href="#" class="back">← Back to the area report</a></p>` : "");
+      + (fromSummary ? `<p><a href="#" class="back">← Back to the ${SUMMARY_LABEL.toLowerCase()}</a></p>` : "");
     $("panel").hidden = false;
     $("panel").scrollTop = 0;
     map.invalidateSize();
@@ -303,13 +295,21 @@
     // a year label under each January, so the bars can be read against the calendar
     const ticks = keys.map((k, i) => (k.endsWith("-01")
       ? `<line x1="${(i * bw).toFixed(1)}" x2="${(i * bw).toFixed(1)}" y1="${H - base}" y2="${H - base + 4}" class="tick"/><text x="${(i * bw + 2).toFixed(1)}" y="${H - 4}" class="ax">${k.slice(0, 4)}</text>` : "")).join("");
-    return `<svg class="trend" viewBox="0 0 ${W} ${H}" role="img" aria-label="Offenses per month near this address, latest ${keys.length} months">${bars}${ticks}
+    return `<svg class="trend" viewBox="0 0 ${W} ${H}" role="img" aria-label="Offenses per month in this view, latest ${keys.length} months">${bars}${ticks}
       <text x="${W}" y="${H - 4}" text-anchor="end" class="ax">${monLabel(keys.at(-1))}</text></svg>`;
   }
 
+  // The Summary: the numbers for the view you are looking at (an address or pin, a neighborhood, a ward, or the whole city),
+  // in the chosen period and the chosen What. The strip above the map stays citywide; this is where the view's numbers live.
+  // A share that the choice itself fixes (100% violent under "Violent crime") is left out; see WHAT.shareRules.
   function openReport() {
-    if (!center) return;
-    const miles = RADIUS.snap(readFilters().radius), n = filtered.length, within = RADIUS.label(miles);
+    summaryOn = true;
+    const f = readFilters(), n = filtered.length;
+    const miles = center ? RADIUS.snap(f.radius) : 0;
+    const scope = center ? "Within " + RADIUS.label(miles) : f.nbhd ? f.nbhd : f.ward ? "Ward " + f.ward : "Whole city";
+    const within = center ? RADIUS.label(miles) : scope;
+    const placePhrase = center ? "within " + within : scope === "Whole city" ? "in the whole city" : "in " + scope;
+    const rules = WHAT.shareRules(curSel, violentMap || (violentMap = WHAT.violentCats(D.records)), allCats || (allCats = [...new Set(D.records.map((a) => a.cat))]));
     const maxType = Math.max(1, ...TYPES.map((t) => filtered.filter((a) => a.type === t).length));
     const typeRows = TYPES.map((t) => {
       const c = filtered.filter((a) => a.type === t).length;
@@ -321,33 +321,48 @@
       .map(([c, k]) => `<li>${esc(c)} <span class="muted">${k.toLocaleString()}</span></li>`).join("");
     const catchAll = cats.get(CATCH_ALL) || 0, catchNote = catchAll && cats.size > 1
       ? `<p class="muted small">Not ranked: ${catchAll.toLocaleString()} offenses in "${CATCH_ALL}", the police catch-all category. They are included in every total.</p>` : "";
+    const mostCommon = rules.topCategory ? `<h3>Most common</h3><ol class="rep-top">${top || '<li class="muted">None reported</li>'}</ol>${catchNote}` : "";
 
     const monthly = new Map(D.months.map((x) => [x.m, 0]));       // every month, whatever period is chosen
     for (const a of D.records) if (curMatches(a)) { const m = a.t.slice(0, 7); monthly.set(m, (monthly.get(m) || 0) + 1); }
     const peak = [...monthly].slice(-TREND_MONTHS).sort((x, y) => y[1] - x[1])[0];
 
-    const cityCount = D.records.filter((a) => a.date >= bounds.from && a.date <= bounds.to && curMatches(a, true, false)).length;
-    const here = n / (Math.PI * miles * miles), cityDensity = cityCount / CITY_SQ_MILES;
+    // the whole city under the same What choice, for "share of the city" and the density comparison
+    const cityCount = D.records.filter((a) => a.date >= bounds.from && a.date <= bounds.to && curMatches(a, false, false, false)).length;
     const fmt = (x) => (x >= 100 ? Math.round(x) : Math.round(x * 10) / 10).toLocaleString();
-    const ch = changeTile(n);
+    const ch = changeTile(n), rate = rateTile(n);
+    const share = (x) => (n ? Math.round((100 * x) / n) + "%" : "–");
+    const shares = [
+      rules.violent ? `<strong>${share(filtered.filter((a) => a.violent).length)}</strong> <span class="muted" title="Murder, rape, sodomy, sexual assault with an object, robbery and aggravated assault: the FBI's definition of violent crime.">violent crime</span>` : "",
+      rules.firearm ? `<strong>${share(filtered.filter((a) => a.firearm).length)}</strong> <span class="muted">involved a firearm</span>` : "",
+    ].filter(Boolean).map((x) => `<p class="rep-change">${x}</p>`).join("");
 
-    const wd = wardAt(center.lat, center.lon), nb = neighborhoodAt(center.lat, center.lon);
-    const where = wd || nb ? `<p class="rep-where small">Located in ${[
-      wd ? `<a href="#" data-ward="${esc(wd)}">Ward ${esc(wd)}</a>` : "", nb ? `<a href="#" data-nbhd="${esc(nb)}">${esc(nb)}</a>` : ""].filter(Boolean).join(" · ")}</p>` : "";
-    $("pTitle").textContent = $("lbl").value || "Your address";
-    $("pSub").textContent = `Within ${within} · ${periodText()}`;
+    let where = "", context = "", sub = `${scope} · ${periodText()}`;
+    if (center) {
+      const wd = wardAt(center.lat, center.lon), nb = neighborhoodAt(center.lat, center.lon);
+      where = (wd || nb ? `<p class="rep-where small">Located in ${[
+        wd ? `<a href="#" data-ward="${esc(wd)}">Ward ${esc(wd)}</a>` : "", nb ? `<a href="#" data-nbhd="${esc(nb)}">${esc(nb)}</a>` : ""].filter(Boolean).join(" · ")}</p>` : "")
+        + `<p class="muted small">${addrSource ? `Address found by ${esc(addrSource)}. ` : ""}Drag the pin on the map to move the center.</p>`;
+      const here = n / (Math.PI * miles * miles), cityDensity = cityCount / CITY_SQ_MILES;
+      context = `<h3>For context</h3>
+      <p class="small">About <strong>${fmt(here)}</strong> offenses per square mile here, compared with <strong>${fmt(cityDensity)}</strong> across the whole city in the same period. A circle near the city limit includes land outside the city, which lowers the local figure.</p>`;
+    } else if (f.ward || f.nbhd) {
+      where = `<p class="muted small">${cityCount ? `<strong>${Math.round((100 * n) / cityCount)}%</strong> of the city's ${cityCount.toLocaleString()} offenses in this period.` : ""}</p>`;
+    }
+    $("pTitle").textContent = center ? ($("lbl").value || "Your address") : `${SUMMARY_LABEL}: ${scope}`;
+    $("pSub").textContent = sub;
     $("pBody").innerHTML = `<div class="rep">
       <div class="rep-big">${n.toLocaleString()}</div>
-      <div class="muted">reported offenses within ${esc(within)} (${esc(periodText())})</div>
+      <div class="muted">reported offenses ${esc(placePhrase)} (${esc(periodText())})</div>
       ${where}
-      <p class="muted small">${addrSource ? `Address found by ${esc(addrSource)}. ` : ""}Drag the pin on the map to move the center.</p>
       <p class="rep-change"><strong>${esc(ch[0])}</strong> <span class="muted">${esc(ch[1])}</span></p>
+      ${rate && !center ? `<p class="rep-change"><strong>${esc(rate[0])}</strong> <span class="muted">${esc(rate[1])}</span></p>` : ""}
+      ${shares}
       <h3>By type</h3>${typeRows}
-      <h3>Most common</h3><ol class="rep-top">${top || '<li class="muted">None reported</li>'}</ol>${catchNote}
+      ${mostCommon}
       <h3>Month by month</h3>${trendSvg(monthly)}
-      <p class="muted small">Offenses per month within ${esc(within)}, latest ${Math.min(TREND_MONTHS, D.months.length)} months. Darker bars are the period you chose.${peak && peak[1] ? ` Busiest month: ${monLabel(peak[0])} (${peak[1].toLocaleString()}).` : ""}</p>
-      <h3>For context</h3>
-      <p class="small">About <strong>${fmt(here)}</strong> offenses per square mile here, compared with <strong>${fmt(cityDensity)}</strong> across the whole city in the same period. A circle near the city limit includes land outside the city, which lowers the local figure.</p>
+      <p class="muted small">Offenses per month ${esc(placePhrase)}, latest ${Math.min(TREND_MONTHS, D.months.length)} months. Darker bars are the period you chose.${peak && peak[1] ? ` Busiest month: ${monLabel(peak[0])} (${peak[1].toLocaleString()}).` : ""}</p>
+      ${context}
       <p class="muted small">These are reported offenses, not a measure of how safe a place is. Stores, hospitals and other busy places produce many reports. Click a dot on the map for the details.</p>
     </div>`;
     $("panel").hidden = false;
@@ -465,6 +480,7 @@
   }
 
   function closePanel() {
+    summaryOn = false;
     if (!$("panel") || $("panel").hidden) return;
     $("panel").hidden = true;
     map && map.invalidateSize();
@@ -745,6 +761,7 @@
     });
     $("addrForm").addEventListener("submit", searchAddress);
     $("addrClear").addEventListener("click", () => { clearAddress(); apply(); zoomToScope(); });
+    $("reportBtn").textContent = SUMMARY_LABEL;
     $("reportBtn").addEventListener("click", openReport);
     $("pinBtn").addEventListener("click", () => setPinMode(!pinMode));
     $("locBtn").addEventListener("click", useMyLocation);

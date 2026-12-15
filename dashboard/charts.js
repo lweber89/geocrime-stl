@@ -25,7 +25,7 @@
   const HOURS = ["12a", "1a", "2a", "3a", "4a", "5a", "6a", "7a", "8a", "9a", "10a", "11a", "12p", "1p", "2p", "3p", "4p", "5p", "6p", "7p", "8p", "9p", "10p", "11p"];
   const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
-  let D, scoped = [], area = {}, when = "l12", panel, wherePanel, whatPanel, other = new URLSearchParams();
+  let D, scoped = [], area = {}, when = "l12", panel, wherePanel, whatPanel, other = new URLSearchParams(), violentMap = null, allCats = null;
   const wardPop = new Map(), nbhdPop = new Map();
   let cityPop = 0;
 
@@ -319,31 +319,27 @@
   }
 
   // ------------------------------------------------------------ tiles
+  // The citywide strip (the same on every Where and What choice; see strip.js) and, under the area heading, one line of
+  // numbers for the view itself. A share the choice fixes (100% violent under "Violent crime") is left out.
   function drawTiles(inPeriod, pb) {
-    const n = inPeriod.length, pct = (x) => (n ? Math.round((100 * x) / n) + "%" : "–");
-    const pop = populationOfArea();
-    const matchArea = areaMatcher();
-    // the comparison period (see when.js): the same months last year for Year to date, otherwise the months right before
-    const pp = WHEN.prior(when, D.months.map((x) => x.m)), ppSet = pp ? new Set(pp.months) : null;
+    const n = inPeriod.length, ms = D.months.map((x) => x.m);
+    const pp = WHEN.prior(when, ms), ppSet = pp ? new Set(pp.months) : null;
+    const city = STRIP.city(D.records, pb.from, pb.to, ppSet);
+    STRIP.render($("tiles"), STRIP.tiles({ ...city, priorLabel: pp ? pp.label : "", pop: cityPop, pct: CRIME.pct }));
+    $("stripcap").textContent = `Citywide · ${monLabel(monKey(pb.from))} – ${monLabel(monKey(pb.to))}`;
+
+    const matchArea = areaMatcher(), pop = populationOfArea();
     const prior = pp ? D.records.filter((a) => ppSet.has(a.t.slice(0, 7)) && matchArea(a)).length : null;
-    const change = prior == null ? ["–", "change vs. the previous period (not enough history)"]
-      : !prior ? ["–", `change vs. ${pp.label} (none reported then)`]
-      : [CRIME.pct(n, prior), `vs. ${pp.label} (${num(prior)})`];
-    const r = WHEN.resolve(when, D.months.map((x) => x.m));
-    const words = r.kind === "all" ? "all dates" : r.kind === "preset" ? `last ${r.n} months` : r.kind === "ytd" ? `year to date, ${WHEN.dates(when, D.months.map((x) => x.m))}` : WHEN.dates(when, D.months.map((x) => x.m));
-    const tiles = [
-      [num(n), `reported offenses, ${words}`],
-      pop ? [(Math.round((10000 * n) / pop) / 10).toLocaleString(), `per 1,000 residents in this period (${num(pop)} people, 2020 census)`] : null,
-      change,
-      [pct(inPeriod.filter((a) => a.type === "Person").length), "crimes against persons"],
-      [pct(inPeriod.filter((a) => a.firearm).length), "involved a firearm"],
+    const rules = WHAT.shareRules(area, violentMap || (violentMap = WHAT.violentCats(D.records)), allCats || (allCats = [...new Set(D.records.map((a) => a.cat))]));
+    const share = (x) => (n ? Math.round((100 * x) / n) + "%" : "–");
+    const parts = [
+      `<strong>${num(n)}</strong> reported offenses`,
+      prior ? `<strong>${CRIME.pct(n, prior)}</strong> vs. ${pp.label}` : "",
+      pop ? `<strong>${(Math.round((10000 * n) / pop) / 10).toLocaleString()}</strong> per 1,000 residents` : "",
+      rules.violent ? `<strong>${share(inPeriod.filter((a) => a.violent).length)}</strong> violent crime` : "",
+      rules.firearm ? `<strong>${share(inPeriod.filter((a) => a.firearm).length)}</strong> involved a firearm` : "",
     ].filter(Boolean);
-    $("tiles").replaceChildren(...tiles.map(([v, l]) => {
-      const d = document.createElement("div"); d.className = "tile";
-      const a = document.createElement("div"); a.className = "v"; a.textContent = v;
-      const b = document.createElement("div"); b.className = "l"; b.textContent = l;
-      d.append(a, b); return d;
-    }));
+    $("viewline").innerHTML = "This view: " + parts.join(" · ");
   }
 
   // ------------------------------------------------------------ page
