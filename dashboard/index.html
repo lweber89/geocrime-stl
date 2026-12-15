@@ -47,7 +47,6 @@
   <input type="hidden" id="vc">
   <input type="checkbox" id="fa" hidden>
   <button class="btn ghost" id="reset" type="button">Reset</button>
-  <button class="btn ghost" id="reportBtn" type="button" title="Numbers for the view you are looking at: an address, ward, neighborhood or the whole city">Summary</button>
   <button class="btn ghost" id="listBtn" type="button" aria-expanded="false" aria-controls="listwrap">List</button>
   <button class="btn ghost" id="csvBtn" type="button" title="Download the offenses shown, as a spreadsheet (CSV)">Download CSV</button>
 </section>
@@ -61,11 +60,19 @@
     <div id="map" role="region" aria-label="Offense map"></div>
     <div class="mapbadge" id="rangeNote" aria-live="polite"></div>
     <div class="maptools">
-      <div class="seg" role="group" aria-label="Map layer">
-        <button type="button" data-layer="wards" aria-pressed="false">Wards</button>
-        <button type="button" data-layer="nbhds" aria-pressed="false">Neighborhoods</button>
-        <button type="button" data-layer="points" aria-pressed="true">Locations</button>
-        <button type="button" data-layer="heat" aria-pressed="false">Heat</button>
+      <div class="toolrow">
+        <div class="seg" role="group" aria-label="Map layer">
+          <button type="button" data-layer="points" aria-pressed="true">Locations</button>
+          <button type="button" data-layer="heat" aria-pressed="false">Heat</button>
+        </div>
+        <span class="shadewrap" id="shadeWrap">
+          <button type="button" class="shadebtn" id="shadeBtn" aria-haspopup="true" aria-expanded="false" aria-pressed="false">Shade by area ▾</button>
+          <div class="shademenu" id="shadeMenu" role="group" aria-label="Shade areas by offenses per 1,000 residents" hidden>
+            <button type="button" data-layer="wards" aria-pressed="false">Wards</button>
+            <button type="button" data-layer="nbhds" aria-pressed="false">Neighborhoods</button>
+          </div>
+        </span>
+        <button type="button" class="shadebtn" id="reportBtn" title="Numbers for the view you are looking at: an address, ward, neighborhood or the whole city">Summary</button>
       </div>
       <div class="legend"><div class="legnote" id="legnote"></div><div id="legend"></div></div>
     </div>

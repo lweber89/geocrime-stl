@@ -20,7 +20,7 @@
   let D, filtered = [], sortKey = "t", sortDir = -1, page = 0, open = new Set();
   let map, pointLayer, heatLayer, layerChoice = "auto";   // "auto" picks by date span; the buttons override it
   const DEFAULT_WHEN = "latest";                 // the map opens on the latest month
-  let when = DEFAULT_WHEN, panel = null, cityLimited = false, bounds = null, priorInfo = null, cityStrip = null, curSel = null, summaryOn = false, violentMap = null, allCats = null;
+  let when = DEFAULT_WHEN, panel = null, cityLimited = false, bounds = null, priorInfo = null, cityStrip = null, curSel = null, summaryOn = false, lastScope = "", violentMap = null, allCats = null;
   let wardLayer, outlineLayer, wardCounts = new Map(), nbhdCounts = new Map(), wardFeatures = new Map(), nbhdFeatures = new Map(), wardNbhds = new Map();
   let addrLayer, ringLayer, center = null, curMatches = null, pinMode = false;   // center: the searched address and radius, or null
   let addrSource = "";                                                          // which lookup service found the searched address (shown in the report)
@@ -202,6 +202,10 @@
     $("radiusBox").hidden = !center;
     syncWhere(); syncWhat();
     renderAll();
+    // choosing a ward or neighborhood opens the Summary once; after that it only refreshes (or stays closed if you closed it)
+    const scopeKey = center ? "" : f.nbhd ? "n:" + f.nbhd : f.ward ? "w:" + f.ward : "";
+    if (scopeKey && scopeKey !== lastScope) summaryOn = true;
+    lastScope = scopeKey;
     if (center || summaryOn) openReport(); else closePanel();
   }
 
@@ -248,11 +252,20 @@
     if (D.city) L.geoJSON(D.city, { interactive: false, style: { color: css("--outline"), weight: 2.5, opacity: 0.85, fill: false } }).addTo(map);
     pointLayer = L.layerGroup().addTo(map);
     map.on("click", (e) => { if (pinMode) { setPinMode(false); dropPin(e.latlng.lat, e.latlng.lng); } });
-    document.querySelectorAll(".seg button[data-layer]").forEach((b) => b.addEventListener("click", () => {
+    document.querySelectorAll(".maptools button[data-layer]").forEach((b) => b.addEventListener("click", () => {
       layerChoice = b.dataset.layer;
+      setShadeMenu(false);
       renderMap();
     }));
+    $("shadeBtn").addEventListener("click", () => setShadeMenu($("shadeMenu").hidden));
+    document.addEventListener("click", (e) => { if (!e.target.closest || !e.target.closest("#shadeWrap")) setShadeMenu(false); });
     legendForDots();
+  }
+
+  // the "Shade by area" menu (Wards, Neighborhoods) on the map
+  function setShadeMenu(open) {
+    $("shadeMenu").hidden = !open;
+    $("shadeBtn").setAttribute("aria-expanded", String(open));
   }
 
   // ---- details panel: opens when a dot is clicked
@@ -610,9 +623,15 @@
     const auto = layerChoice === "auto";
     let mode = auto ? "points" : layerChoice;
     if ((mode === "wards" && !D.wards) || (mode === "nbhds" && !D.nbhdShapes) || (center && (mode === "wards" || mode === "nbhds"))) mode = "points";   // area shading means nothing around one spot
-    document.querySelectorAll(".seg button[data-layer='wards'], .seg button[data-layer='nbhds']").forEach((b) => { b.hidden = !!center || (b.dataset.layer === "wards" ? !D.wards : !D.nbhdShapes); });
+    document.querySelectorAll(".maptools button[data-layer='wards'], .maptools button[data-layer='nbhds']").forEach((b) => { b.hidden = !!center || (b.dataset.layer === "wards" ? !D.wards : !D.nbhdShapes); });
+    const shadeAny = [...document.querySelectorAll(".shademenu button")].some((b) => !b.hidden);
+    $("shadeWrap").hidden = !shadeAny;
+    if (!shadeAny) setShadeMenu(false);
     const heat = mode === "heat";
-    document.querySelectorAll(".seg button[data-layer]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.layer === mode));
+    document.querySelectorAll(".maptools button[data-layer]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.layer === mode));
+    const shaded = mode === "wards" || mode === "nbhds";
+    $("shadeBtn").setAttribute("aria-pressed", String(shaded));
+    $("shadeBtn").textContent = (shaded ? (mode === "wards" ? "Wards" : "Neighborhoods") : "Shade by area") + " ▾";
     const unmapped = filtered.length - pts.length;
     $("legnote").textContent = $("rangeNote").textContent = `${fmtDay(bounds.from)} – ${fmtDay(bounds.to)} · ${filtered.length.toLocaleString()} offenses${unmapped ? ` (${unmapped} not shown on the map)` : ""}`;
     $("mapnote").textContent = mode === "wards" || mode === "nbhds" ? `${mode === "wards" ? "Wards are" : "Neighborhoods are"} shaded by offenses per 1,000 residents. Busy shopping and work areas can look high because few people live there. Click ${mode === "wards" ? "a ward" : "a neighborhood"} to zoom in.`
@@ -805,7 +824,7 @@
       const nums = [...wardFeatures.keys()].sort((x, y) => x - y);
       $("ward").innerHTML = '<option value="">Any ward</option>' + nums.map((w) => `<option value="${w}">Ward ${w}</option>`).join("");
     } else {
-      document.querySelector('.seg button[data-layer="wards"]').hidden = true;
+      document.querySelector('.maptools button[data-layer="wards"]').hidden = true;
     }
     if (D.nbhdShapes) D.nbhdShapes.features.forEach((ft) => nbhdFeatures.set(ft.properties.name, ft));
     // which neighborhoods lie (mostly) in each ward, from where their offenses were reported
