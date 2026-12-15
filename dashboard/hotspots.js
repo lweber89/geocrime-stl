@@ -16,7 +16,7 @@
   const MIN_CELL = 5;                    // cells with fewer offenses in the period are left blank
   const MIN_RATE_POP = 500;              // neighborhoods with fewer residents get a count but no rate
   const CATCH_ALL = "All Other Offenses"; // NIBRS catch-all: counted in "all", but not offered on its own
-  const RAMP = ["#f1ecf8", "#d3c3e8", "#a687cf", "#7a4fb0", "#4d2a82"];           // same fifths as the map's ward and neighborhood shading
+  const RAMP = ["#e3d8f1", "#d3c3e8", "#a687cf", "#7a4fb0", "#4d2a82"];           // same fifths as the map's ward and neighborhood shading
   const UP = ["#fc8d59", "#d7301f"], DOWN = ["#8db8e8", "#2b6cb0"], FLAT = "#d9d7cf";
 
   let placeLayer = null, panel, wherePanel, whatPanel, D, map, hexLayer, hexByKey = new Map(), st = { vc: false, cats: [], ward: "", nbhd: "", pt: "", lbl: "", radius: "", fa: false, when: "l12", tab: "hex", mode: "count", sort: "rate", dir: "desc" };
