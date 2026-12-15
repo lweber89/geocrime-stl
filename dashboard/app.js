@@ -506,7 +506,7 @@
   }
 
   // ---- ward map: each ward shaded by offenses per 1,000 residents, in five equal-sized groups of wards
-  const WARD_LIGHT = ["#f1ecf8", "#d3c3e8", "#a687cf", "#7a4fb0", "#4d2a82"];        // violet: apart from every offense-type colour
+  const WARD_LIGHT = ["#e3d8f1", "#d3c3e8", "#a687cf", "#7a4fb0", "#4d2a82"];        // violet: apart from every offense-type colour
   const WARD_DARK = ["#3b2466", "#5e3694", "#8a63bf", "#bda3df", "#ece3f7"];
   const wardColors = () => (isDark() ? WARD_DARK : WARD_LIGHT);
   const NO_RATE_COLOR = "#b9b7b0";
@@ -546,8 +546,8 @@
     }).addTo(map);
     const edges = [rates[0], ...brk, rates.at(-1)];
     $("legend").innerHTML = `<div style="margin-bottom:4px"><strong>Offenses per 1,000 residents</strong></div>` + WARD_COLORS.map((c, i) =>
-      `<div><i style="background:${c};width:14px;height:14px;border-radius:3px"></i>${fmt(edges[i])} – ${fmt(edges[i + 1])}</div>`).join("")
-      + (isW ? "" : `<div><i style="background:${NO_RATE_COLOR};width:14px;height:14px;border-radius:3px"></i>Fewer than ${MIN_RATE_POP} residents</div>`)
+      `<div><i style="background:${c};width:14px;height:14px;border-radius:3px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)"></i>${fmt(edges[i])} – ${fmt(edges[i + 1])}</div>`).join("")
+      + (isW ? "" : `<div><i style="background:${NO_RATE_COLOR};width:14px;height:14px;border-radius:3px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)"></i>Fewer than ${MIN_RATE_POP} residents</div>`)
       + `<div class="muted" style="margin-top:4px">${isDark() ? "Brightest" : "Darkest"} = highest fifth of ${isW ? "wards" : "neighborhoods"}</div>`;
   }
 
