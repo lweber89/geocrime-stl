@@ -2,16 +2,16 @@
    the crime map needs, so the original style.css never has to be edited.
 
    Offense-type colours are the Okabe-Ito set, built to stay distinct for colour-blind viewers (the reference
-   crime map uses the same family): vermillion = against persons, blue = property, orange = society.
+   crime map uses the same family): vermillion = against persons, blue = property, green = society.
    Other (the catch-all) is not a colour at all: it is drawn as a charcoal ring with a halo, so it cannot fade into
-   the gray basemap. Area shading and heat use a teal ramp, apart from every type colour. The types are always
+   the gray basemap. Area shading and heat use a violet ramp, apart from every type colour. The types are always
    named in a legend or label, never shown by colour alone. */
 
 :root {
   --accent: #26313f;           /* UI accent is now a neutral slate so data colours are the only saturated colours */
   --type-person:   #d55e00;
   --type-property: #0072b2;
-  --type-society:  #e69f00;
+  --type-society:  #009e73;
   --type-other:    #5b6068;     /* solid fill for bars and swatches */
   --other-ring:    #2b2f36;     /* the map's Other ring */
   --other-fill:    #ffffff;
@@ -22,7 +22,7 @@
     --accent: #4b5d73;
     --type-person:   #ff8f4d;
     --type-property: #56b4e9;
-    --type-society:  #f5c242;
+    --type-society:  #3fd1a1;
     --type-other:    #a8adb6;
     --other-ring:    #e6e8eb;
     --other-fill:    #191919;
@@ -33,7 +33,7 @@
   --accent: #4b5d73;
   --type-person:   #ff8f4d;
   --type-property: #56b4e9;
-  --type-society:  #f5c242;
+  --type-society:  #3fd1a1;
   --type-other:    #a8adb6;
   --other-ring:    #e6e8eb;
   --other-fill:    #191919;

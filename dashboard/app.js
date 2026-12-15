@@ -8,12 +8,12 @@
   const CITY_SQ_MILES = 62.11, METERS_PER_MILE = 1609.344;
   const CITY_BOUNDS = [[38.532, -90.32], [38.774, -90.166]];
   const CITY_MAX_MONTHS = 6;                                  // whole-city views are limited to 6 months of dots; a ward or neighborhood can show any period
-  // the heat gradient and the area shading are one teal ramp. On the light map more = darker; on the dark map the ramp
-  // runs the other way (more = brighter), because a dark teal would vanish into dark tiles.
+  // the heat gradient and the area shading are one violet ramp. On the light map more = darker; on the dark map the ramp
+  // runs the other way (more = brighter), because a dark violet would vanish into dark tiles.
   const isDark = () => (matchMedia("(prefers-color-scheme: dark)").matches && document.documentElement.dataset.theme !== "light")
     || document.documentElement.dataset.theme === "dark";
-  const HEAT_LIGHT = { 0.2: "#9fe1cb", 0.45: "#5dcaa5", 0.7: "#1d9e75", 0.9: "#0f6e56", 1.0: "#04342c" };
-  const HEAT_DARK = { 0.2: "#0f6e56", 0.45: "#1d9e75", 0.7: "#5dcaa5", 0.9: "#9fe1cb", 1.0: "#e1f5ee" };
+  const HEAT_LIGHT = { 0.2: "#d3c3e8", 0.45: "#a687cf", 0.7: "#7a4fb0", 0.9: "#5e3694", 1.0: "#3b1f66" };
+  const HEAT_DARK = { 0.2: "#4d2a82", 0.45: "#7a4fb0", 0.7: "#a687cf", 0.9: "#d3c3e8", 1.0: "#f1ecf8" };
   const heatRamp = () => (isDark() ? HEAT_DARK : HEAT_LIGHT);
   const $ = (id) => document.getElementById(id);
   const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
@@ -506,8 +506,8 @@
   }
 
   // ---- ward map: each ward shaded by offenses per 1,000 residents, in five equal-sized groups of wards
-  const WARD_LIGHT = ["#d4f1e6", "#9fe1cb", "#5dcaa5", "#1d9e75", "#085041"];        // teal: apart from every offense-type colour
-  const WARD_DARK = ["#16463d", "#1d7a63", "#2fb58c", "#7fdcbc", "#d4f5ea"];
+  const WARD_LIGHT = ["#f1ecf8", "#d3c3e8", "#a687cf", "#7a4fb0", "#4d2a82"];        // violet: apart from every offense-type colour
+  const WARD_DARK = ["#3b2466", "#5e3694", "#8a63bf", "#bda3df", "#ece3f7"];
   const wardColors = () => (isDark() ? WARD_DARK : WARD_LIGHT);
   const NO_RATE_COLOR = "#b9b7b0";
 

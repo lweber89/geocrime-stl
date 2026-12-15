@@ -4,7 +4,7 @@
 
 **Explorer (website only; not part of the pip package)**
 
-- **New colors.** Offense types use the color-blind-safe Okabe-Ito set: vermillion (persons), blue (property), orange (society). "Other" is a charcoal ring with a halo, so it no longer fades into the gray basemap. Area shading and the heat layer use a teal ramp instead of the cream-to-maroon one (#40). The heat layer now has its own legend, a color bar (#53), and the legend keeps a steady width.
+- **New colors.** Offense types use the color-blind-safe Okabe-Ito set: vermillion (persons), blue (property), green (society). "Other" is a charcoal ring with a halo, so it no longer fades into the gray basemap. Area shading and the heat layer use a violet ramp instead of the cream-to-maroon one (#40). The heat layer now has its own legend, a color bar (#53), and the legend keeps a steady width.
 - **Methodology** now explains that every month is a whole calendar month taken as first posted, and describes the colors (#58).
 - **The map's "(N not shown on the map)" now has a tooltip** (withheld for privacy or no usable address; still counted), and Methodology explains it. **The map now glides back to the whole-city view only when you are at the whole-city zoom**; when zoomed in on a ward or neighborhood you can pan freely.
 - **The monthly update now starts on the 5th** (it ran from the 7th): SLMPD posted October on Nov 4 and November on Dec 4. It still runs daily through the 12th, skips a month it already has, ends quietly if the police have not posted, and fails loudly on the 12th.
@@ -45,7 +45,7 @@
 
 **Package**
 
-- **The monthly summary map's colors now match the Explorer** (vermillion persons, blue property, orange society), the color-blind-safe Okabe-Ito set. The `02_hotspots` example notebook uses the same colors; re-run the examples to refresh their pictures.
+- **The monthly summary map's colors now match the Explorer** (vermillion persons, blue property, green society), the color-blind-safe Okabe-Ito set. The `02_hotspots` example notebook uses the same colors; re-run the examples to refresh their pictures.
 - `web_export` now has one table of the NIBRS categories (`NIBRS_CATEGORIES`: category, NIBRS code, group, and whether it is part of the FBI's violent crime definition) and publishes it in `manifest.json` as `categories`. The group comes from the NIBRS code, so Group B (codes 90A-90Z) is separate from Persons, Property and Society. The feed rows are unchanged and the schema stays at 3; the dashboard falls back to showing everything if the table is missing.
 
 ## 0.2.1
