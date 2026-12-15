@@ -333,7 +333,7 @@
     const ch = changeTile(n), rate = rateTile(n);
     const share = (x) => (n ? Math.round((100 * x) / n) + "%" : "–");
     const shares = [
-      rules.violent ? `<strong>${share(filtered.filter((a) => a.violent).length)}</strong> <span class="muted" title="Murder, rape, sodomy, sexual assault with an object, robbery and aggravated assault: the FBI's definition of violent crime.">violent crime</span>` : "",
+      rules.violent ? `<strong>${share(filtered.filter((a) => a.violent).length)}</strong> <span class="muted" title="Calculated using the FBI definition">violent crime</span>` : "",
       rules.firearm ? `<strong>${share(filtered.filter((a) => a.firearm).length)}</strong> <span class="muted">involved a firearm</span>` : "",
     ].filter(Boolean).map((x) => `<p class="rep-change">${x}</p>`).join("");
 

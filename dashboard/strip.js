@@ -31,7 +31,7 @@
       { v: n.toLocaleString(), l: "offenses citywide" },
       change,
       pop ? { v: (Math.round((10000 * n) / pop) / 10).toLocaleString(), l: "per 1,000 residents (2020 census)" } : null,
-      { v: share(violent), l: "violent crime", t: "Murder, rape, sodomy, sexual assault with an object, robbery and aggravated assault: the FBI's definition of violent crime." },
+      { v: share(violent), l: "violent crime", t: "Calculated using the FBI definition" },
       { v: share(firearm), l: "involved a firearm", t: "As flagged in the police data." },
     ].filter(Boolean);
   }
