@@ -634,6 +634,8 @@
     $("shadeBtn").textContent = (shaded ? (mode === "wards" ? "Wards" : "Neighborhoods") : "Shade by area") + " ▾";
     const unmapped = filtered.length - pts.length;
     $("legnote").textContent = $("rangeNote").textContent = `${fmtDay(bounds.from)} – ${fmtDay(bounds.to)} · ${filtered.length.toLocaleString()} offenses${unmapped ? ` (${unmapped} not shown on the map)` : ""}`;
+    const unmappedTip = unmapped ? "Not shown on the map: withheld for privacy (sensitive offenses) or no usable address. They are still counted. See Methodology." : "";
+    $("legnote").title = $("rangeNote").title = unmappedTip;
     $("mapnote").textContent = mode === "wards" || mode === "nbhds" ? `${mode === "wards" ? "Wards are" : "Neighborhoods are"} shaded by offenses per 1,000 residents. Busy shopping and work areas can look high because few people live there. Click ${mode === "wards" ? "a ward" : "a neighborhood"} to zoom in.`
       : cityLimited ? "Showing the last 6 months. Longer periods are available when you choose a ward or a neighborhood." : "";
     $("mapnote").hidden = !$("mapnote").textContent;
