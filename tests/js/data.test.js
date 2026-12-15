@@ -159,18 +159,8 @@ test("an offense's type follows its NIBRS group, not the police's own label (Rob
   assert.equal(old.records.find((a) => a.cat === "Robbery").type, "Person", "a feed with no category table keeps the police label");
 });
 
-test("dotStyle draws Person, Property and Society as filled dots, and Other as a haloed ring", () => {
-  const c = { surface: "#fff", fill: "#d55e00", ring: "#2b2f36", ringFill: "#ffffff" };
-  const dot = CRIME.dotStyle("Person", 7, c);
-  assert.equal(dot.length, 1);
-  assert.deepEqual(dot[0], { radius: 7, color: "#fff", weight: 2, fillColor: "#d55e00", fillOpacity: 0.9 });
-  const other = CRIME.dotStyle("Other", 7, c);
-  assert.equal(other.length, 2, "a halo underneath and the ring on top");
-  assert.equal(other[0].color, "#fff");
-  assert.equal(other[0].fill, false);
-  assert.equal(other[0].interactive, false, "the halo does not take clicks");
-  assert.equal(other[0].radius, 8);
-  assert.equal(other[1].color, "#2b2f36");
-  assert.equal(other[1].fillColor, "#ffffff", "hollow in look: filled with the surface color, not the type color");
-  assert.equal(other[1].radius, 7);
+test("dotStyle draws every type as one filled dot, with Other near-black and fully opaque", () => {
+  const c = { surface: "#fff", fill: "#d55e00", other: "#1f2329" };
+  assert.deepEqual(CRIME.dotStyle("Person", 7, c), [{ radius: 7, color: "#fff", weight: 2, fillColor: "#d55e00", fillOpacity: 0.9 }]);
+  assert.deepEqual(CRIME.dotStyle("Other", 7, c), [{ radius: 7, color: "#fff", weight: 2, fillColor: "#1f2329", fillOpacity: 1 }]);
 });
