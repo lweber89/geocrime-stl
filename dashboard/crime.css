@@ -3,7 +3,7 @@
 
    Offense-type colours are the Okabe-Ito set, built to stay distinct for colour-blind viewers (the reference
    crime map uses the same family): vermillion = against persons, blue = property, green = society.
-   Other (the catch-all) is not a colour at all: it is a near-black dot (near-white in dark mode), so it cannot fade
+   Other (the catch-all) is not a colour at all: it is a slate-gray dot (light gray in dark mode), so it cannot fade
    into the gray basemap or the street lines. Area shading and heat use a violet ramp, apart from every type colour. The types are always
    named in a legend or label, never shown by colour alone. */
 
@@ -13,7 +13,7 @@
   --type-property: #0072b2;
   --type-society:  #009e73;
   --type-other:    #5b6068;     /* solid fill for bars and swatches */
-  --other-dot:     #1f2329;     /* the map's Other dot: near-black, so it stands out from street lines */
+  --other-dot:     #5b6068;     /* the map's Other dot: same slate gray as Other in the Summary; the white edge separates it from the streets */
   --outline:       #3b78c2;     /* subtle blue area outlines (wards, neighborhoods) */
 }
 @media (prefers-color-scheme: dark) {
@@ -23,7 +23,7 @@
     --type-property: #56b4e9;
     --type-society:  #3fd1a1;
     --type-other:    #a8adb6;
-    --other-dot:     #f2f3f5;
+    --other-dot:     #a8adb6;
     --outline:       #7db2ee;
   }
 }
@@ -33,7 +33,7 @@
   --type-property: #56b4e9;
   --type-society:  #3fd1a1;
   --type-other:    #a8adb6;
-  --other-dot:     #f2f3f5;
+  --other-dot:     #a8adb6;
   --outline:       #7db2ee;
 }
 
