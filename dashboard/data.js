@@ -172,7 +172,7 @@
   const dataNote = (months) => `Data available: ${span(months)} · Updated monthly.`;
 
   // How one dot is drawn, as a list of Leaflet circleMarker option sets (drawn in order, the last one takes the click).
-  // Every type is a filled dot with a surface-colored edge. Other is near-black (near-white in dark mode) so it stands
+  // Every type is a filled dot with a surface-colored edge. Other is slate gray (light gray in dark mode) so it stands
   // out from the street lines and from the three colored types without relying on color. `c` = { surface, fill, other }.
   function dotStyle(type, radius, c) {
     return [{ radius, color: c.surface, weight: 2, fillColor: type === "Other" ? c.other : c.fill, fillOpacity: type === "Other" ? 1 : 0.9 }];
