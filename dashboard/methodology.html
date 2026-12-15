@@ -17,7 +17,7 @@
     <p class="sub" id="sub">Methodology, definitions and limits.</p>
   </div>
   <div class="top-actions">
-    <nav class="pagenav" aria-label="Pages"><a href="./">Crime map</a><a href="hotspots.html">Hotspots</a><a href="charts.html">Charts</a><a href="methodology.html" aria-current="page">Methodology</a></nav>
+    <nav class="pagenav" aria-label="Pages"><a href="./">Crime map</a><a href="charts.html">Charts</a><a href="methodology.html" aria-current="page">Methodology</a></nav>
   </div>
 </header>
 
@@ -88,8 +88,7 @@
     <ul>
       <li><strong>Rates per 1,000 residents.</strong> Offenses divided by the area's 2020 census population, times 1,000. Rates make wards and neighborhoods of different sizes comparable, but they are misleading where few people live and many visit (downtown, Forest Park, shopping and industrial areas).
         Neighborhoods with fewer than 500 residents show a count and no rate. Raw counts are always shown beside rates.</li>
-      <li><strong>Shading in fifths.</strong> Wards, neighborhoods and hexagons are shaded in five groups with about the same number of areas in each. The darkest group is the highest fifth, not a fixed level of crime.</li>
-      <li><strong>Hexagons.</strong> The Hotspots map covers the city in hexagons about 250 meters across. Each offense is counted in the hexagon it falls in. Hexagons with fewer than 5 offenses are left blank, so single events do not look like patterns. They are counts, not rates.</li>
+      <li><strong>Shading in fifths.</strong> Wards and neighborhoods are shaded in five groups with about the same number of areas in each. The darkest group is the highest fifth, not a fixed level of crime.</li>
       <li><strong>Change.</strong> Compares the chosen period with the same number of months immediately before it. <strong>Year to date</strong> is compared with the same months of the previous year (January to September 2026 against January to September 2025), so a partial year is never set against a full one. Small numbers can swing a lot (2 offenses to 4 is "+100%"), so when the earlier period had fewer than 10 offenses the change is shown as a count (for example "+2 offenses") instead of a percentage.</li>
       <li><strong>Address reports.</strong> Counts every offense within the chosen radius (¼, ½, ¾ or 1 mile) of the point, as the crow flies. The "per square mile" comparison uses the city's area of about 62 square miles.</li>
       <li><strong>Whole-city map.</strong> Limited to the last 6 months of dots so the map stays readable. Longer periods are available for a ward, neighborhood or address.</li>
@@ -104,8 +103,8 @@
     <ul class="plain" id="masked"><li>…</li></ul>
     <p>For those offenses (<span id="maskedN">…</span> in the current data):</p>
     <ul>
-      <li>They <strong>still count</strong> in every total, rate, chart, ward, neighborhood and hexagon number.</li>
-      <li>They have <strong>no street address</strong>, no dot on the map, and no place in the Blocks list. Their location is rounded to the center of a grid cell about 250 meters across, which is enough to count them in a radius search but too coarse to point to a home.</li>
+      <li>They <strong>still count</strong> in every total, rate, chart, ward and neighborhood number.</li>
+      <li>They have <strong>no street address</strong>, and no dot on the map. Their location is rounded to the center of a grid cell about 250 meters across, which is enough to count them in a radius search but too coarse to point to a home.</li>
       <li>They keep their ward and neighborhood. The CSV download leaves their address and coordinates blank.</li>
     </ul>
     <p><strong>Address searches.</strong> When you type an address, it is sent to public geocoding services (the City of St. Louis, OpenStreetMap's Nominatim and the U.S. Census Bureau) to find its location. This site does not store it.
@@ -120,8 +119,8 @@
       <li>Addresses are block-level and can be wrong or shifted. A dot is where the police recorded the offense, not necessarily where it happened.</li>
       <li>The most recent month can still be revised. Compare full months where you can.</li>
       <li>Populations are from the 2020 census and do not reflect people who work or visit, or growth and decline since.</li>
-      <li>Hexagon and block counts are raw counts, not adjusted for how many people live in or visit an area.</li>
-      <li>Hexagons and ranked lists show where offenses are reported, not why. Please do not use them to judge a neighborhood or a person.</li>
+      <li>Counts are not adjusted for how many people live in or visit an area.</li>
+      <li>Shaded areas show where offenses are reported, not why. Please do not use them to judge a neighborhood or a person.</li>
     </ul>
   </section>
 

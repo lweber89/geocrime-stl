@@ -49,7 +49,18 @@ Crime-mapping practices we adopt are informed by the open work of Grant Drawve
 
 ## Pages
 
-`index.html` (map), `charts.html`, `hotspots.html` (hexagons and rankings) and `methodology.html`. Offense category, firearm and period are shared between pages through the page link. The list of masked (location-withheld) offense categories lives in `src/geocrime_stl/utils/web_export.py`.
+`index.html` (map), `charts.html` and `methodology.html`, plus `hotspots.html` (hexagons and rankings), which is **paused** (see below). Offense category, firearm and period are shared between pages through the page link. The list of masked (location-withheld) offense categories lives in `src/geocrime_stl/utils/web_export.py`.
+
+## Hotspots (paused)
+
+`hotspots.html`, `hotspots.js` and `hotspots-core.js` (and their tests) are kept in the repo but the page is **paused**: nothing links to it, it carries `noindex` and a note saying so, and it is gone from the docs, the Methodology page and the bug and data issue forms. It was paused on 2026-12-14 because each change to the map (pin, report, legend, colors) had to be repeated for a third page. Bring it back when Charts has the ward and neighborhood rankings (#94), the pin question is settled (#98) and the new colors include a scale for the hexagons.
+
+To bring it back: put `<a href="hotspots.html" data-nav="hotspots">Hotspots</a>` back in the `pagenav` of `index.html` and `charts.html` (the map's and Charts' link code in `app.js` and `charts.js` still runs when that link exists) and `<a href="hotspots.html">Hotspots</a>` in `methodology.html`; remove the `noindex` and the `pausenote` from `hotspots.html`; restore the texts below; add Hotspots back to the page lists in `bug.yml` and `data.yml`.
+
+Texts taken out while it is paused:
+- Methodology, "How the numbers are made": *Hexagons. The Hotspots map covers the city in hexagons about 250 meters across. Each offense is counted in the hexagon it falls in. Hexagons with fewer than 5 offenses are left blank, so single events do not look like patterns. They are counts, not rates.* Also "Wards, neighborhoods and hexagons are shaded in five groups", "ward, neighborhood and hexagon number", "no place in the Blocks list", "Hexagon and block counts are raw counts ...", and "Hexagons and ranked lists show where offenses are reported, not why ...".
+- About page: *Hotspots. Where offenses cluster. Hexagonal cells (250 m across) show density, with rankings by neighborhood, ward and street block, and a comparison with the previous equal-length period.* and "the Charts and Hotspots pages carry the same filters".
+- README and docs index: "a free map, charts and hotspots" and "trend charts, and hotspots".
 
 ## Ideas for later
 
