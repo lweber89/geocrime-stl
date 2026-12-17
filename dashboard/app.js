@@ -12,9 +12,11 @@
   // runs the other way (more = brighter), because a dark violet would vanish into dark tiles.
   const isDark = () => (matchMedia("(prefers-color-scheme: dark)").matches && document.documentElement.dataset.theme !== "light")
     || document.documentElement.dataset.theme === "dark";
-  const HEAT_LIGHT = { 0.2: "#d3c3e8", 0.45: "#a687cf", 0.7: "#7a4fb0", 0.9: "#5e3694", 1.0: "#3b1f66" };
-  const HEAT_DARK = { 0.2: "#4d2a82", 0.45: "#7a4fb0", 0.7: "#a687cf", 0.9: "#d3c3e8", 1.0: "#f1ecf8" };
-  const heatRamp = () => (isDark() ? HEAT_DARK : HEAT_LIGHT);
+  // Heat is warm (yellow to dark red, the ColorBrewer YlOrRd ramp) on purpose: it shows where offenses cluster, so it
+  // reads differently from the violet area shading, which shows a rate per resident. The pale end is nearly clear, so
+  // low density fades into the basemap; the same ramp works on light and dark tiles.
+  const HEAT = { 0.2: "#ffffb2", 0.4: "#fecc5c", 0.6: "#fd8d3c", 0.8: "#f03b20", 1.0: "#bd0026" };
+  const heatRamp = () => HEAT;
   const $ = (id) => document.getElementById(id);
   const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -24,7 +26,7 @@
   const fmtDate = (a) => a.date.toLocaleString("en-US", a.est ? DATE : { ...DATE, hour: "numeric", minute: "2-digit" });
 
   let D, filtered = [], sortKey = "t", sortDir = -1, page = 0, open = new Set();
-  let map, pointLayer, heatLayer, layerChoice = "auto";   // "auto" picks by date span; the buttons override it
+  let map, pointLayer, heatLayer, heatPts = [], layerChoice = "auto";   // "auto" picks by date span; the buttons override it
   const DEFAULT_WHEN = "latest";                 // the map opens on the latest month
   let when = DEFAULT_WHEN, panel = null, cityLimited = false, bounds = null, priorInfo = null, cityStrip = null, curSel = null, summaryOn = false, lastScope = "", violentMap = null, allCats = null;
   let wardLayer, outlineLayer, wardCounts = new Map(), nbhdCounts = new Map(), wardFeatures = new Map(), nbhdFeatures = new Map(), wardNbhds = new Map();
@@ -257,6 +259,7 @@
     // the city limit stays on every view, so the map never looks bare
     if (D.city) L.geoJSON(D.city, { interactive: false, style: { color: css("--outline"), weight: 2.5, opacity: 0.85, fill: false } }).addTo(map);
     pointLayer = L.layerGroup().addTo(map);
+    map.on("zoomend", () => { if (heatLayer) heatLayer.setOptions(heatOptions()); });      // the glow's size and strength follow the zoom
     map.on("click", (e) => { if (pinMode) { setPinMode(false); dropPin(e.latlng.lat, e.latlng.lng); } });
     document.querySelectorAll(".maptools button[data-layer]").forEach((b) => b.addEventListener("click", () => {
       layerChoice = b.dataset.layer;
@@ -603,12 +606,21 @@
   }
 
   // the legend for the heat layer: the ramp itself, so the colours mean something
+  // Size and strength of the glows for the current zoom and what is on screen (see heatscale.js). maxZoom is set to the
+  // current zoom so the library's own zoom scaling is off: heatscale.js does that job.
+  function heatOptions() {
+    const z = map.getZoom(), view = map.getBounds().pad(0.2), xy = [];
+    for (const a of heatPts) if (view.contains([a.lat, a.lon])) { const p = map.project([a.lat, a.lon], z); xy.push([p.x, p.y]); }
+    const h = HEATSCALE.params(z, map.getCenter().lat, xy);
+    return { radius: h.radius, blur: h.blur, max: h.max, maxZoom: z, minOpacity: 0.05, gradient: heatRamp() };
+  }
+
   function legendForHeat() {
     const stops = Object.entries(heatRamp()).sort((x, y) => x[0] - y[0]).map(([p, c]) => `${c} ${Math.round(p * 100)}%`).join(", ");   // numeric order: the key "1.0" would otherwise sort first
     $("legend").innerHTML = `<div style="margin-bottom:4px"><strong>Heat</strong></div>`
       + `<div class="heatbar" style="background:linear-gradient(to right, ${stops})"></div>`
       + `<div class="heatends"><span>Fewer offenses nearby</span><span>More</span></div>`
-      + `<div class="muted" style="margin-top:4px">Shows where offenses cluster, not how many. Switch to Locations to see the types.</div>`;
+      + `<div class="muted" style="margin-top:4px">Shows where offenses cluster, compared with the rest of this view. Colors change as you zoom. Switch to Locations to see the types.</div>`;
   }
 
   // the searched address: a ring showing the radius, and a dot on the address itself
@@ -665,7 +677,8 @@
     renderOutlines();
     if (heat) legendForHeat(); else legendForDots();
     if (heat) {
-      heatLayer = L.heatLayer(pts.map((a) => [a.lat, a.lon]), { radius: 14, blur: 18, maxZoom: 15, gradient: heatRamp() }).addTo(map);
+      heatPts = pts;
+      heatLayer = L.heatLayer(pts.map((a) => [a.lat, a.lon]), heatOptions()).addTo(map);
       return;
     }
     const groups = new Map();
