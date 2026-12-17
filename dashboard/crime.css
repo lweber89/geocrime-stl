@@ -217,7 +217,7 @@ table.hot th.sortable[aria-sort="descending"]::after { content: "↓"; visibilit
    on phones the legend is hidden and the small badge at the bottom of the map is used instead */
 .legnote { font-weight: 600; color: var(--ink); max-width: 240px; margin-bottom: 6px; }
 .legend { width: 240px; max-width: 100%; box-sizing: border-box; }               /* a steady width, whatever the longest line says */
-.heatbar { height: 10px; border-radius: 3px; width: 100%; }
+.heatbar { height: 10px; border-radius: 3px; width: 100%; box-shadow: inset 0 0 0 1px rgba(0,0,0,.18); }
 .legend .heatends { display: flex; justify-content: space-between; margin-top: 2px; }
 .legnote:empty { display: none; }
 /* style.css makes every div inside .legend a flex row (swatch + label), which would lay the note's lines side by side; these stack */
